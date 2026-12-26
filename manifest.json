@@ -1,7 +1,7 @@
 {
-  "name": "Carton Accuracy Report",
+  "name": "PVH Carton Accuracy Inspection Report",
   "short_name": "Carton Audit",
-  "description": "Mobile QA Carton Accuracy Report with live continuous barcode scanner, AQL 1.0 calculator, 3-column compressed photo grid, and signatures.",
+  "description": "Mobile QA Carton Accuracy Inspection Report with Live Camera Barcode/QR Scanner, Oct 2026 S-3 Mod AQL 1.0, offline Excel/PDF export, signatures, and optional Google Sheets sync.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

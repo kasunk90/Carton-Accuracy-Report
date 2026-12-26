@@ -1,1500 +1,3019 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0f172a" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Carton Accuracy Report — Live Barcode Scanner</title>
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
-  <style>
-    :root {
-      --navy: #0f172a;
-      --navy-2: #1e293b;
-      --gold: #d4af37;
-      --gold-soft: #f5d77a;
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --border: #cbd5e1;
-      --text: #0f172a;
-      --muted: #475569;
-      --green: #15803d;
-      --green-bg: #dcfce7;
-      --red: #b91c1c;
-      --red-bg: #fee2e2;
-      --amber: #b45309;
-      --amber-bg: #fef3c7;
-      --radius: 12px;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0f172a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Carton Audit">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>Carton Accuracy Inspection Report — Mobile Scanner</title>
+<style>
+:root {
+  --bg: #eef2f6;
+  --card: #ffffff;
+  --ink: #0f172a;
+  --muted: #475569;
+  --line: #cbd5e1;
+  --accent: #0f172a;
+  --blue: #1d4ed8;
+  --blue-soft: #eff6ff;
+  --ok: #15803d;
+  --ok-bg: #dcfce7;
+  --fail: #b91c1c;
+  --fail-bg: #fee2e2;
+  --warn: #b45309;
+  --warn-bg: #fef3c7;
+  --radius: 14px;
+  --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.4;
+  padding-bottom: 48px;
+}
 
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Sinhala", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding-bottom: 48px;
-      -webkit-tap-highlight-color: transparent;
-    }
+/* Sticky Top Bar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: #0f172a;
+  color: #fff;
+  padding: 10px 14px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.18);
+}
+.topbar-row {
+  max-width: 960px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.brand-mini {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: 0.4px;
+}
+.pvh-badge {
+  background: #fff;
+  color: #000;
+  font-weight: 900;
+  font-size: 12px;
+  letter-spacing: 1px;
+  padding: 4px 7px;
+  border-radius: 3px;
+}
+.pill-plant {
+  background: #1e293b;
+  color: #e2e8f0;
+  border: 1px solid #334155;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  max-width: 210px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pill-status {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: #334155;
+  color: #f8fafc;
+}
+.pill-status.pass { background: #16a34a; color: #fff; }
+.pill-status.fail { background: #dc2626; color: #fff; }
+.pill-status.prog { background: #d97706; color: #fff; }
 
-    /* Header */
-    .app-header {
-      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
-      color: #fff;
-      padding: 14px 16px 0;
-      border-bottom: 3px solid var(--gold);
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.25);
-    }
-    .header-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      max-width: 980px;
-      margin: 0 auto 10px;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .brand img {
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
-      border: 1px solid rgba(212, 175, 55, 0.6);
-    }
-    .brand h1 {
-      font-size: 16px;
-      margin: 0;
-      font-weight: 700;
-      letter-spacing: 0.2px;
-      color: #fff;
-    }
-    .brand small {
-      display: block;
-      font-size: 11px;
-      color: var(--gold-soft);
-      font-weight: 500;
-    }
-    .decision-badge {
-      padding: 5px 11px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      text-transform: uppercase;
-      background: #334155;
-      color: #f8fafc;
-      white-space: nowrap;
-    }
-    .decision-badge.pass { background: var(--green); color: #fff; }
-    .decision-badge.fail { background: var(--red); color: #fff; }
-    .decision-badge.progress { background: var(--gold); color: var(--navy); }
+.jump-bar {
+  max-width: 960px;
+  margin: 8px auto 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.jump-btn {
+  text-align: center;
+  padding: 8px 6px;
+  border-radius: 8px;
+  background: #1e293b;
+  color: #cbd5e1;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 700;
+  border: 1px solid #334155;
+  transition: background 0.15s, color 0.15s;
+}
+.jump-btn.active, .jump-btn:active {
+  background: #2563eb;
+  color: #fff;
+  border-color: #3b82f6;
+}
 
-    /* Tabs */
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      max-width: 980px;
-      margin: 0 auto;
-    }
-    .tab-btn {
-      background: rgba(255, 255, 255, 0.08);
-      color: #cbd5e1;
-      border: none;
-      padding: 10px 8px;
-      font-size: 13px;
-      font-weight: 700;
-      border-radius: 10px 10px 0 0;
-      cursor: pointer;
-      transition: background 0.15s, color 0.15s;
-    }
-    .tab-btn.active {
-      background: var(--gold);
-      color: var(--navy);
-    }
+/* Main Container */
+.wrap {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+section.anchor { scroll-margin-top: 108px; }
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow);
+  border: 1px solid #e2e8f0;
+}
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.card-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.step-num {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #0f172a;
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+.sub { font-size: 12.5px; color: var(--muted); }
 
-    /* Container & Cards */
-    .container {
-      max-width: 980px;
-      margin: 14px auto 0;
-      padding: 0 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid #e2e8f0;
-      border-radius: var(--radius);
-      padding: 14px;
-      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
-    }
-    .card-title {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin: 0 0 12px;
-      font-size: 14px;
-      font-weight: 800;
-      color: var(--navy);
-      padding-bottom: 8px;
-      border-bottom: 2px solid #f1f5f9;
-    }
-    .card-title span.sub {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--muted);
-    }
+/* Form Grid */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+.col-2 { grid-column: span 2; }
+@media (max-width: 520px) {
+  .grid { grid-template-columns: 1fr; }
+  .col-2 { grid-column: span 1; }
+}
+label.fld {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #334155;
+}
+input[type="text"], input[type="number"], input[type="date"], input[type="url"], select, textarea {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  font-size: 15px;
+  font-family: inherit;
+  color: var(--ink);
+  background: #f8fafc;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  outline: none;
+  transition: border-color 0.15s, background 0.15s;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--blue);
+  background: #fff;
+}
+textarea { min-height: 76px; resize: vertical; }
+.readonly-box {
+  min-height: 46px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #eff6ff;
+  border: 1.5px solid #93c5fd;
+  font-weight: 800;
+  font-size: 15px;
+  color: #1e3a8a;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
 
-    /* Form Grid */
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
-    .grid-4 {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-    }
-    @media (max-width: 600px) {
-      .grid-4 { grid-template-columns: repeat(2, 1fr); }
-    }
-    .field label {
-      display: block;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--muted);
-      margin-bottom: 4px;
-      text-transform: uppercase;
-      letter-spacing: 0.3px;
-    }
-    .field input, .field select, .field textarea {
-      width: 100%;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 9px 10px;
-      font-size: 14px;
-      color: var(--text);
-      background: #fff;
-      font-family: inherit;
-    }
-    .field input:focus, .field select:focus, .field textarea:focus {
-      outline: 2px solid var(--gold);
-      border-color: var(--navy);
-    }
-    .field textarea { resize: vertical; min-height: 70px; }
+/* Sampling Engine Banner */
+.sample-banner {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+}
+.toggle-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+.seg {
+  display: inline-flex;
+  background: #e2e8f0;
+  padding: 3px;
+  border-radius: 10px;
+  gap: 2px;
+}
+.seg button {
+  border: none;
+  background: transparent;
+  padding: 7px 11px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #334155;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.seg button.active {
+  background: #0f172a;
+  color: #fff;
+}
+.warn-strip {
+  margin-top: 8px;
+  padding: 9px 11px;
+  border-radius: 9px;
+  background: var(--warn-bg);
+  border: 1px solid #fcd34d;
+  color: #78350f;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.info-strip {
+  margin-top: 8px;
+  padding: 9px 11px;
+  border-radius: 9px;
+  background: var(--blue-soft);
+  border: 1px solid #bfdbfe;
+  color: #1e3a8a;
+  font-size: 12.5px;
+}
+.progress-wrap {
+  margin-top: 12px;
+}
+.progress-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 5px;
+}
+.progress-bar {
+  height: 12px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: #2563eb;
+  transition: width 0.25s, background 0.25s;
+}
+.progress-fill.pass { background: #16a34a; }
+.progress-fill.fail { background: #dc2626; }
 
-    /* AQL KPI row */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin-top: 10px;
-    }
-    .kpi {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 10px;
-      padding: 8px;
-      text-align: center;
-    }
-    .kpi .val {
-      font-size: 18px;
-      font-weight: 800;
-      color: var(--navy);
-    }
-    .kpi .lbl {
-      font-size: 10px;
-      font-weight: 700;
-      color: var(--muted);
-      text-transform: uppercase;
-    }
-    .kpi.pass-kpi .val { color: var(--green); }
-    .kpi.fail-kpi .val { color: var(--red); }
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 46px;
+  padding: 10px 15px;
+  border: none;
+  border-radius: 10px;
+  font-size: 14.5px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform 0.08s, opacity 0.15s;
+}
+.btn:active { transform: scale(0.98); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-dark { background: #0f172a; color: #fff; }
+.btn-blue { background: #1d4ed8; color: #fff; }
+.btn-ok { background: #15803d; color: #fff; }
+.btn-fail { background: #b91c1c; color: #fff; }
+.btn-amber { background: #b45309; color: #fff; }
+.btn-light { background: #f1f5f9; color: #0f172a; border: 1.5px solid #cbd5e1; }
+.btn-sm { min-height: 36px; padding: 6px 11px; font-size: 12.5px; border-radius: 8px; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.btn-full { width: 100%; }
 
-    /* Buttons */
-    .btn-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      border: none;
-      border-radius: 9px;
-      padding: 10px 14px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      min-height: 42px;
-      transition: transform 0.08s, opacity 0.15s;
-    }
-    .btn:active { transform: scale(0.98); }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-primary { background: var(--navy); color: var(--gold-soft); }
-    .btn-gold { background: var(--gold); color: var(--navy); }
-    .btn-green { background: var(--green); color: #fff; }
-    .btn-red { background: var(--red); color: #fff; }
-    .btn-outline { background: #fff; color: var(--navy); border: 1px solid var(--border); }
-    .btn-sm { padding: 6px 10px; min-height: 32px; font-size: 12px; }
+/* Diagnostics */
+.diag-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.dpill {
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid transparent;
+}
+.dpill.ok { background: #dcfce7; color: #166534; border-color: #86efac; }
+.dpill.warn { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+.dpill.err { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
 
-    /* Scanner Box */
-    .scanner-wrap {
-      background: #020617;
-      border-radius: 12px;
-      overflow: hidden;
-      border: 3px solid var(--navy);
-      transition: border-color 0.2s;
-      position: relative;
-    }
-    .scanner-wrap.flash-ok { border-color: #22c55e; }
-    .scanner-wrap.flash-dup { border-color: #f59e0b; }
-    #reader {
-      width: 100%;
-      min-height: 40px;
-    }
-    #reader video {
-      border-radius: 8px;
-    }
-    .scan-banner {
-      margin-top: 10px;
-      padding: 10px 12px;
-      border-radius: 9px;
-      font-size: 13px;
-      font-weight: 700;
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      word-break: break-all;
-    }
-    .scan-banner.show { display: flex; }
-    .scan-banner.ok { background: var(--green-bg); color: var(--green); border: 1px solid #86efac; }
-    .scan-banner.warn { background: var(--amber-bg); color: var(--amber); border: 1px solid #fcd34d; }
-    .scan-banner.err { background: var(--red-bg); color: var(--red); border: 1px solid #fca5a5; }
+/* Scanner Viewport */
+.scanner-box {
+  position: relative;
+  width: 100%;
+  background: #020617;
+  border-radius: 14px;
+  overflow: hidden;
+  min-height: 240px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 10px;
+}
+.scanner-box video {
+  width: 100%;
+  max-height: 360px;
+  object-fit: cover;
+  display: block;
+}
+.scanner-placeholder {
+  color: #94a3b8;
+  text-align: center;
+  padding: 28px 18px;
+  font-size: 14px;
+}
+.scan-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.scan-guide {
+  border: 3px solid #22c55e;
+  border-radius: 12px;
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.36);
+  position: relative;
+  overflow: hidden;
+  transition: width 0.2s, height 0.2s;
+}
+.scan-guide.wide { width: 86%; height: 34%; max-height: 110px; }
+.scan-guide.qr { width: 58%; aspect-ratio: 1 / 1; max-width: 210px; }
+.scan-line {
+  position: absolute;
+  left: 0; right: 0; height: 2px;
+  background: #ef4444;
+  box-shadow: 0 0 8px #ef4444;
+  animation: sweep 2s ease-in-out infinite;
+}
+@keyframes sweep { 0%, 100% { top: 10%; } 50% { top: 88%; } }
+.scan-flash {
+  position: absolute;
+  inset: 0;
+  background: rgba(34, 197, 94, 0.48);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s;
+}
+.scan-flash.show { opacity: 1; }
+.cam-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 8px;
+}
+.photo-preview-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-top: 10px;
+  padding: 10px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+}
+.photo-preview-row img {
+  width: 68px; height: 68px; object-fit: cover; border-radius: 8px; border: 1px solid #94a3b8;
+}
 
-    .opt-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin: 10px 0;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--muted);
-    }
-    .opt-row label {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      cursor: pointer;
-    }
-    .opt-row input[type="checkbox"] {
-      width: 16px;
-      height: 16px;
-      accent-color: var(--navy);
-    }
-    .manual-row {
-      display: flex;
-      gap: 8px;
-      margin-top: 10px;
-    }
-    .manual-row input {
-      flex: 1;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px;
-      font-size: 14px;
-    }
+/* Evaluation Card */
+.eval-card {
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 14px;
+  background: #f8fafc;
+  border: 2px solid #cbd5e1;
+}
+.eval-card.active {
+  border-color: #2563eb;
+  background: #eff6ff;
+}
+.chip-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+}
+.chip {
+  padding: 7px 11px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1.5px solid #cbd5e1;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #334155;
+  cursor: pointer;
+}
+.chip.selected {
+  background: #fee2e2;
+  border-color: #dc2626;
+  color: #991b1b;
+}
 
-    /* Scan Table */
-    .table-wrap {
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      margin-top: 8px;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12px;
-    }
-    th, td {
-      border: 1px solid #e2e8f0;
-      padding: 7px 6px;
-      text-align: left;
-      vertical-align: middle;
-    }
-    th {
-      background: var(--navy);
-      color: #fff;
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.25px;
-    }
-    tr:nth-child(even) td { background: #f8fafc; }
-    td.code-cell { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 700; word-break: break-all; }
-    td select, td input[type="text"] {
-      width: 100%;
-      min-width: 78px;
-      padding: 5px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font-size: 12px;
-      background: #fff;
-    }
-    .row-fail td { background: #fef2f2 !important; }
-    .row-hold td { background: #fffbeb !important; }
+/* Scanned List */
+.carton-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+.c-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fff;
+  border: 1.5px solid #e2e8f0;
+}
+.c-item.ok { border-left: 5px solid #16a34a; }
+.c-item.fail { border-left: 5px solid #dc2626; background: #fef2f2; }
+.c-num { font-weight: 800; font-size: 15px; }
+.c-meta { font-size: 11.5px; color: var(--muted); word-break: break-all; }
+.c-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+.c-badge.ok { background: var(--ok-bg); color: var(--ok); }
+.c-badge.fail { background: var(--fail-bg); color: var(--fail); }
 
-    /* 3-Column Photo Grid */
-    .photo-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 10px;
-    }
-    .photo-item {
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      overflow: hidden;
-      background: #f8fafc;
-      display: flex;
-      flex-direction: column;
-      break-inside: avoid;
-    }
-    .photo-item img {
-      width: 100%;
-      aspect-ratio: 4 / 3;
-      object-fit: cover;
-      display: block;
-      background: #e2e8f0;
-    }
-    .photo-meta {
-      padding: 4px;
-      display: flex;
-      gap: 4px;
-      align-items: center;
-    }
-    .photo-meta input {
-      width: 100%;
-      border: 1px solid #e2e8f0;
-      border-radius: 5px;
-      padding: 3px 5px;
-      font-size: 11px;
-    }
-    .photo-del {
-      border: none;
-      background: var(--red-bg);
-      color: var(--red);
-      border-radius: 5px;
-      width: 24px;
-      height: 24px;
-      font-weight: 800;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .size-pill {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: #e2e8f0;
-      color: var(--navy);
-    }
-    .size-pill.warn { background: var(--amber-bg); color: var(--amber); }
-    .size-pill.over { background: var(--red-bg); color: var(--red); }
+/* A4 Printable Sheet */
+.report-scroll {
+  overflow-x: auto;
+  padding-bottom: 6px;
+}
+.a4-sheet {
+  background: #fff;
+  color: #000;
+  width: 100%;
+  min-width: 680px;
+  margin: 0 auto 14px;
+  padding: 18px 20px;
+  border: 2px solid #000;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 11.5px;
+}
+.rep-brands {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #000;
+  margin-bottom: 8px;
+}
+.rep-pvh-box {
+  background: #000;
+  color: #fff;
+  font-weight: 900;
+  font-size: 20px;
+  letter-spacing: 2px;
+  padding: 8px 14px;
+}
+.rep-ck { font-size: 22px; font-weight: 400; letter-spacing: 0.4px; }
+.rep-th { font-size: 19px; font-weight: 700; letter-spacing: 2.5px; }
+.rep-title {
+  text-align: center;
+  font-size: 19px;
+  font-weight: 800;
+  margin: 4px 0 10px;
+}
+.rep-top-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+table.rtbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+table.rtbl th, table.rtbl td {
+  border: 1px solid #000;
+  padding: 3px 6px;
+  vertical-align: middle;
+}
+table.rtbl th {
+  background: #f1f5f9;
+  font-weight: 700;
+  text-align: center;
+}
+table.rtbl td.lbl { font-weight: 700; width: 42%; background: #f8fafc; }
+table.rtbl tr.lot-active td {
+  background: #fef08a !important;
+  font-weight: 800;
+  border: 1.5px solid #000;
+}
+.rep-dual {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.res-cell-ok { background: #dcfce7; color: #166534; font-weight: 800; text-align: center; }
+.res-cell-fail { background: #fee2e2; color: #991b1b; font-weight: 800; text-align: center; }
+.rep-result-bar {
+  display: flex;
+  align-items: center;
+  border: 1.5px solid #000;
+  margin-bottom: 10px;
+}
+.rep-result-lbl {
+  padding: 8px 12px;
+  font-weight: 800;
+  border-right: 1.5px solid #000;
+  background: #f1f5f9;
+}
+.rep-result-val {
+  padding: 8px 18px;
+  font-weight: 900;
+  font-size: 15px;
+  letter-spacing: 0.6px;
+  border-right: 1.5px solid #000;
+  min-width: 145px;
+  text-align: center;
+}
+.rep-result-val.pass { background: #dcfce7; color: #15803d; }
+.rep-result-val.fail { background: #fee2e2; color: #b91c1c; }
+.rep-result-val.prog { background: #fef3c7; color: #92400e; }
+.rep-result-meta {
+  padding: 6px 12px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.rep-remarks-box {
+  border: 1.5px solid #000;
+  min-height: 54px;
+  padding: 6px 8px;
+  margin-bottom: 14px;
+}
+.rep-sig-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-top: 8px;
+}
+.sig-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.sig-canvas {
+  width: 100%;
+  height: 92px;
+  border: 1px dashed #64748b;
+  background: #fff;
+  touch-action: none;
+  border-radius: 6px;
+}
+.sig-line {
+  border-top: 1.5px solid #000;
+  padding-top: 4px;
+  font-weight: 800;
+  font-size: 11px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.sig-sub { font-size: 10.5px; color: #334155; font-weight: 600; }
 
-    /* Signature Pads */
-    .sig-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-    }
-    @media (max-width: 600px) {
-      .sig-grid { grid-template-columns: 1fr; }
-    }
-    .sig-box label {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--navy);
-      margin-bottom: 6px;
-    }
-    canvas.sig-canvas {
-      width: 100%;
-      height: 130px;
-      border: 1.5px dashed #94a3b8;
-      border-radius: 8px;
-      background: #fff;
-      touch-action: none;
-      display: block;
-      cursor: crosshair;
-    }
-    .sig-name {
-      width: 100%;
-      margin-top: 6px;
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 7px 9px;
-      font-size: 13px;
-    }
+/* Collapsible & Modal */
+details.box {
+  margin-top: 10px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+details.box summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 13.5px;
+  color: #0f172a;
+}
+.draft-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  background: #fff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  margin-top: 6px;
+  font-size: 13px;
+}
+.toast {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #0f172a;
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 700;
+  box-shadow: 0 6px 22px rgba(0,0,0,0.28);
+  z-index: 200;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s;
+  max-width: 92vw;
+  text-align: center;
+}
+.toast.show { opacity: 1; }
 
-    details.sync-box summary {
-      cursor: pointer;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-      padding: 6px 0;
-    }
+.code-block {
+  background: #0f172a;
+  color: #e2e8f0;
+  padding: 10px;
+  border-radius: 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+  overflow-x: auto;
+  white-space: pre;
+  margin-top: 8px;
+}
 
-    .hint {
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 6px;
-      line-height: 1.4;
-    }
-    .empty-msg {
-      text-align: center;
-      color: var(--muted);
-      font-size: 12px;
-      padding: 14px 8px;
-    }
+.hidden { display: none !important; }
 
-    /* Toast */
-    #toast {
-      position: fixed;
-      bottom: 18px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: var(--navy);
-      color: #fff;
-      padding: 9px 16px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
-      z-index: 90;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s;
-    }
-    #toast.show { opacity: 1; }
-
-    /* Print / PDF */
-    .print-only { display: none; }
-    @media print {
-      body { background: #fff; padding: 0; }
-      .no-print { display: none !important; }
-      .print-only { display: block; }
-      .app-header {
-        position: static;
-        background: #fff;
-        color: #000;
-        border-bottom: 2px solid #000;
-        box-shadow: none;
-        padding: 8px 0;
-      }
-      .brand h1 { color: #000; }
-      .brand small { color: #333; }
-      .card {
-        box-shadow: none;
-        border: 1px solid #cbd5e1;
-        page-break-inside: avoid;
-      }
-      .container { margin: 8px auto; padding: 0; max-width: 100%; }
-      .photo-grid { grid-template-columns: repeat(3, 1fr) !important; }
-      .field input, .field select, .field textarea, td select, td input[type="text"], .sig-name {
-        border: none;
-        padding: 2px 0;
-        background: transparent;
-      }
-      canvas.sig-canvas { border: 1px solid #cbd5e1; }
-    }
-  </style>
+/* Print A4 Rules */
+@media print {
+  @page { size: A4 portrait; margin: 8mm; }
+  body { background: #fff !important; padding: 0 !important; font-size: 11px; }
+  .no-print, .topbar, .toast { display: none !important; }
+  .wrap { max-width: 100% !important; padding: 0 !important; gap: 0 !important; }
+  .card.report-card { border: none !important; box-shadow: none !important; padding: 0 !important; background: #fff !important; }
+  .report-scroll { overflow: visible !important; }
+  .a4-sheet {
+    min-width: 0 !important;
+    width: 100% !important;
+    border: 2px solid #000 !important;
+    padding: 12px 14px !important;
+    margin: 0 !important;
+    page-break-after: always;
+    break-after: page;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .a4-sheet:last-child { page-break-after: auto; break-after: auto; }
+  .sig-canvas { border: none !important; }
+}
+</style>
 </head>
 <body>
-  <header class="app-header">
-    <div class="header-top">
-      <div class="brand">
-        <img src="./icon-192.png" alt="Carton Audit Icon" />
-        <div>
-          <h1>Carton Accuracy Report</h1>
-          <small id="activeTabLabel">Carton Audit — Live Barcode Scanner</small>
-        </div>
-      </div>
-      <div id="decisionBadge" class="decision-badge progress">READY</div>
+
+<header class="topbar no-print">
+  <div class="topbar-row">
+    <div class="brand-mini">
+      <span class="pvh-badge">PVH</span>
+      <span>Carton Accuracy Report</span>
     </div>
-    <nav class="tabs no-print" aria-label="Inspection tabs">
-      <button class="tab-btn active" data-tab="carton" onclick="switchTab('carton')">Carton Audit</button>
-      <button class="tab-btn" data-tab="final1" onclick="switchTab('final1')">Final 1</button>
-      <button class="tab-btn" data-tab="final2" onclick="switchTab('final2')">Final 2</button>
-    </nav>
-  </header>
+    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+      <a href="#sec-header" class="pill-plant" id="topPlantPill">K1 Matara</a>
+      <span class="pill-status prog" id="topStatusPill">0/0 • IN PROGRESS</span>
+    </div>
+  </div>
+  <nav class="jump-bar">
+    <a href="#sec-header" class="jump-btn active" id="nav-header">1. Details</a>
+    <a href="#sec-scan" class="jump-btn" id="nav-scan">2. Scan</a>
+    <a href="#sec-report" class="jump-btn" id="nav-report">3. Report</a>
+  </nav>
+</header>
 
-  <main class="container">
-    <!-- 1. Inspection Details & AQL 1.0 -->
-    <section class="card">
-      <div class="card-title">
-        <span>1. Inspection Details &amp; AQL 1.0</span>
-        <span class="sub" id="saveStatus">Saved locally</span>
-      </div>
-      <div class="grid-2">
-        <div class="field">
-          <label for="fDate">Inspection Date</label>
-          <input id="fDate" type="date" data-field="date" />
-        </div>
-        <div class="field">
-          <label for="fFactory">Factory / Plant</label>
-          <input id="fFactory" type="text" placeholder="Plant name" data-field="factory" />
-        </div>
-        <div class="field">
-          <label for="fInspector">QA Inspector</label>
-          <input id="fInspector" type="text" placeholder="Inspector name" data-field="inspector" />
-        </div>
-        <div class="field">
-          <label for="fBuyer">Buyer / Brand</label>
-          <input id="fBuyer" type="text" placeholder="e.g., PVH / TH / CK" data-field="buyer" />
-        </div>
-        <div class="field">
-          <label for="fPO">PO Number</label>
-          <input id="fPO" type="text" placeholder="Purchase Order #" data-field="po" />
-        </div>
-        <div class="field">
-          <label for="fStyle">Style / SKU</label>
-          <input id="fStyle" type="text" placeholder="Style code" data-field="style" />
-        </div>
-        <div class="field">
-          <label for="fLotQty">Total Cartons (Lot Qty)</label>
-          <input id="fLotQty" type="number" min="1" inputmode="numeric" placeholder="e.g., 450" data-field="lotQty" />
-        </div>
-        <div class="field">
-          <label for="fSampleOverride">Custom Sample Override</label>
-          <input id="fSampleOverride" type="number" min="1" inputmode="numeric" placeholder="Optional" data-field="sampleOverride" />
-        </div>
+<main class="wrap">
+
+  <!-- SECTION 1: DETAILS & SAMPLING PLAN -->
+  <section id="sec-header" class="anchor no-print">
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title"><span class="step-num">1</span> Inspection Details &amp; Sampling Plan</h2>
+        <span class="sub" id="autosaveStamp">Auto-saved</span>
       </div>
 
-      <div class="kpi-grid">
-        <div class="kpi">
-          <div class="val" id="kpiCode">-</div>
-          <div class="lbl">AQL Code</div>
-        </div>
-        <div class="kpi">
-          <div class="val" id="kpiSample">0</div>
-          <div class="lbl">Sample Qty</div>
-        </div>
-        <div class="kpi pass-kpi">
-          <div class="val" id="kpiAc">0</div>
-          <div class="lbl">Ac (Pass)</div>
-        </div>
-        <div class="kpi fail-kpi">
-          <div class="val" id="kpiRe">1</div>
-          <div class="lbl">Re (Fail)</div>
-        </div>
-      </div>
-      <div class="hint">
-        Auto-calculates ANSI/ASQ Z1.4 / ISO 2859-1 Normal Level II (Single Sampling, <strong>AQL 1.0</strong>). Use Custom Sample Override if your buyer manual specifies a different carton sample count.
-      </div>
-    </section>
+      <div class="grid">
+        <label class="fld col-2">
+          Plant / Factory
+          <select id="plantSelect">
+            <option value="Jay Jay Mills Lanka (PVT) Ltd - K1 Matara">Jay Jay Mills Lanka (PVT) Ltd - K1 Matara</option>
+            <option value="Jay Jay Mills Lanka (PVT) Ltd - M2 Mannar">Jay Jay Mills Lanka (PVT) Ltd - M2 Mannar</option>
+            <option value="Jay Jay Mills Lanka (PVT) Ltd - C5 Avissawella">Jay Jay Mills Lanka (PVT) Ltd - C5 Avissawella</option>
+            <option value="__CUSTOM__">Other (Custom)</option>
+          </select>
+        </label>
 
-    <!-- 2. Live Continuous Barcode Scanner -->
-    <section class="card no-print">
-      <div class="card-title">
-        <span>2. Live Camera Barcode Scanner</span>
-        <span class="sub" id="scannerState">Stopped</span>
-      </div>
+        <label class="fld col-2 hidden" id="plantCustomWrap">
+          Custom Plant / Factory Name
+          <input type="text" id="plantCustom" placeholder="Enter factory name &amp; location">
+        </label>
 
-      <div class="btn-row" style="margin-bottom: 10px;">
-        <button id="btnStartScan" class="btn btn-green" onclick="startScanner()">▶ Start Live Scanner</button>
-        <button id="btnStopScan" class="btn btn-red" onclick="stopScanner()" disabled>■ Stop</button>
-        <button id="btnTorch" class="btn btn-outline" onclick="toggleTorch()" style="display:none;">🔦 Flash</button>
-        <button id="btnSwitchCam" class="btn btn-outline" onclick="switchCamera()" style="display:none;">↻ Camera</button>
-      </div>
+        <label class="fld">
+          Inspection Date
+          <input type="date" id="inpDate">
+        </label>
 
-      <div id="scannerWrap" class="scanner-wrap">
-        <div id="reader"></div>
-      </div>
+        <label class="fld">
+          Brand
+          <select id="inpBrand">
+            <option value="PVH / CK / TH">PVH (Calvin Klein / Tommy Hilfiger)</option>
+            <option value="Calvin Klein">Calvin Klein</option>
+            <option value="Tommy Hilfiger">Tommy Hilfiger</option>
+          </select>
+        </label>
 
-      <div id="scanBanner" class="scan-banner">
-        <span id="scanBannerText"></span>
-        <button class="btn btn-sm btn-outline" onclick="hideBanner()" style="min-height:24px;padding:2px 7px;">OK</button>
-      </div>
+        <label class="fld">
+          Style #
+          <input type="text" id="inpStyle" placeholder="e.g. MW0MW12345">
+        </label>
 
-      <div class="opt-row">
-        <label><input type="checkbox" id="optContinuous" checked /> Continuous Auto-Scan</label>
-        <label><input type="checkbox" id="optNoDup" checked /> Warn Duplicate Barcode</label>
-        <label><input type="checkbox" id="optBeep" checked /> Beep Sound</label>
-        <label><input type="checkbox" id="optVibrate" checked /> Vibrate</label>
-      </div>
+        <label class="fld">
+          P.O. #
+          <input type="text" id="inpPO" placeholder="e.g. 4500981234">
+        </label>
 
-      <div class="manual-row">
-        <input id="manualBarcode" type="text" placeholder="Manual barcode / carton # entry..." onkeydown="if(event.key==='Enter'){event.preventDefault();addManualBarcode();}" />
-        <button class="btn btn-primary" onclick="addManualBarcode()">+ Add</button>
-      </div>
-      <div class="hint">
-        Supports live scanning of CODE-128, CODE-39, EAN-13, EAN-8, UPC-A/E, ITF, Codabar, QR &amp; Data Matrix — no need to press shutter or take a photo.
-      </div>
-    </section>
+        <label class="fld">
+          Order Qty (pcs)
+          <input type="number" id="inpOrderQty" min="0" inputmode="numeric" placeholder="e.g. 2400">
+        </label>
 
-    <!-- 3. Scanned Cartons Table -->
-    <section class="card">
-      <div class="card-title">
-        <span>3. Scanned Cartons (<span id="scanCount">0</span> / <span id="targetCount">0</span>)</span>
-        <span class="sub">
-          PASS: <strong id="passCount" style="color:var(--green);">0</strong> |
-          FAIL: <strong id="failCount" style="color:var(--red);">0</strong>
-        </span>
-      </div>
+        <label class="fld">
+          Ship Qty (pcs)
+          <input type="number" id="inpShipQty" min="0" inputmode="numeric" placeholder="e.g. 2400">
+        </label>
 
-      <div class="no-print" style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
-        <input id="searchScan" type="text" placeholder="Filter barcode or remark..." oninput="renderScans()" style="flex:1;min-width:160px;border:1px solid var(--border);border-radius:8px;padding:7px 10px;font-size:13px;" />
-        <button class="btn btn-sm btn-outline" onclick="clearScans()">Clear List</button>
-      </div>
+        <label class="fld">
+          Ship Date
+          <input type="date" id="inpShipDate">
+        </label>
 
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th style="width:36px;">#</th>
-              <th>Barcode / Carton No</th>
-              <th style="width:74px;">Time</th>
-              <th style="width:88px;">Status</th>
-              <th>Defect / Remarks</th>
-              <th class="no-print" style="width:38px;">Del</th>
-            </tr>
-          </thead>
-          <tbody id="scanTableBody"></tbody>
-        </table>
-      </div>
-      <div id="emptyScanMsg" class="empty-msg">No cartons scanned yet. Tap <strong>Start Live Scanner</strong> or add manually.</div>
-    </section>
+        <label class="fld">
+          Total No. of Cartons
+          <input type="number" id="inpTotalCartons" min="1" max="150000" inputmode="numeric" placeholder="e.g. 120">
+        </label>
 
-    <!-- 4. 3-Column Compressed Photo Grid -->
-    <section class="card">
-      <div class="card-title">
-        <span>4. Inspection Photo Grid (3-Column)</span>
-        <span id="photoSizePill" class="size-pill">0 photos · 0.00 MB / 5.0 MB</span>
+        <label class="fld">
+          No. of Cartons Pulled (Auto)
+          <div class="readonly-box">
+            <span id="sampleSizeDisplay">—</span>
+            <span class="sub" id="sampleRuleBadge" style="font-weight:700; color:#1e40af;">Enter Total</span>
+          </div>
+        </label>
+
+        <label class="fld">
+          Auditor Name
+          <input type="text" id="inpAuditor" placeholder="Inspector / Auditor name">
+        </label>
+
+        <label class="fld col-2">
+          Factory Representative Name
+          <input type="text" id="inpFactoryRep" placeholder="Optional factory rep name">
+        </label>
       </div>
 
-      <div class="btn-row no-print">
-        <button class="btn btn-primary" onclick="document.getElementById('camPhotoInput').click()">📷 Camera Photo</button>
-        <button class="btn btn-outline" onclick="document.getElementById('galPhotoInput').click()">🖼 Add from Gallery</button>
-        <input id="camPhotoInput" type="file" accept="image/*" capture="environment" style="display:none;" onchange="handlePhotos(this.files)" />
-        <input id="galPhotoInput" type="file" accept="image/*" multiple style="display:none;" onchange="handlePhotos(this.files)" />
-      </div>
-      <div class="hint no-print">Images are automatically resized &amp; compressed (JPEG, max 1024px) to keep reports well under 5 MB.</div>
-
-      <div id="photoGrid" class="photo-grid"></div>
-      <div id="emptyPhotoMsg" class="empty-msg">No photos attached yet.</div>
-    </section>
-
-    <!-- 5. Remarks & Signatures -->
-    <section class="card">
-      <div class="card-title">
-        <span>5. Overall Remarks &amp; Signatures</span>
-      </div>
-      <div class="field" style="margin-bottom:14px;">
-        <label for="fRemarks">Overall Audit Remarks / Corrective Action</label>
-        <textarea id="fRemarks" placeholder="Write carton accuracy observations, label/strapping checks, or hold instructions..." data-field="remarks"></textarea>
-      </div>
-      <div class="sig-grid">
-        <div class="sig-box">
-          <label>
-            <span>QA Inspector Signature</span>
-            <button type="button" class="btn btn-sm btn-outline no-print" onclick="clearSig('inspector')">Clear</button>
-          </label>
-          <canvas id="sigInspector" class="sig-canvas"></canvas>
-          <input id="fSigInspectorName" class="sig-name" type="text" placeholder="QA Inspector Name / ID" data-field="sigInspectorName" />
-        </div>
-        <div class="sig-box">
-          <label>
-            <span>Factory / Packing Rep Signature</span>
-            <button type="button" class="btn btn-sm btn-outline no-print" onclick="clearSig('factory')">Clear</button>
-          </label>
-          <canvas id="sigFactory" class="sig-canvas"></canvas>
-          <input id="fSigFactoryName" class="sig-name" type="text" placeholder="Factory Rep Name / ID" data-field="sigFactoryName" />
-        </div>
-      </div>
-    </section>
-
-    <!-- 6. Export, Backup & Optional Cloud Sync -->
-    <section class="card no-print">
-      <div class="card-title">
-        <span>6. Export, Backup &amp; Actions</span>
-      </div>
-      <div class="btn-row">
-        <button class="btn btn-gold" onclick="window.print()">🖨 Print / Save PDF</button>
-        <button class="btn btn-green" onclick="exportCSV()">📊 Export Excel CSV</button>
-        <button class="btn btn-outline" onclick="exportJSON()">⬇ Backup JSON</button>
-        <button class="btn btn-outline" onclick="document.getElementById('importJsonInput').click()">⬆ Restore JSON</button>
-        <input id="importJsonInput" type="file" accept="application/json,.json" style="display:none;" onchange="importJSON(this.files[0])" />
-        <button class="btn btn-red" onclick="resetCurrentTab()">↺ Reset Tab</button>
-      </div>
-
-      <details class="sync-box" style="margin-top:12px;">
-        <summary>Google Sheets Sync (Optional — Apps Script Web App URL)</summary>
-        <div class="manual-row" style="margin-top:6px;">
-          <input id="gasUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" oninput="localStorage.setItem('car_gas_url_v1', this.value.trim())" />
-          <button class="btn btn-primary" onclick="syncToSheets()">Send</button>
-        </div>
-        <div class="hint">URL is stored only in this browser (never hardcoded publicly). Uses <code>text/plain</code> POST to avoid CORS errors on GitHub Pages.</div>
-      </details>
-    </section>
-  </main>
-
-  <div id="toast"></div>
-
-  <!-- Pinned html5-qrcode library for reliable live camera scanning -->
-  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" crossorigin="anonymous"></script>
-
-  <script>
-    const TAB_KEYS = {
-      carton: 'car_report_carton_v1',
-      final1: 'car_report_final1_v1',
-      final2: 'car_report_final2_v1'
-    };
-    const TAB_LABELS = {
-      carton: 'Carton Audit — Live Barcode Scanner',
-      final1: 'Final 1 — Inspection Report',
-      final2: 'Final 2 — Inspection Report'
-    };
-
-    let currentTab = 'carton';
-    let state = emptyState();
-
-    // Scanner state
-    let html5QrCode = null;
-    let isScanning = false;
-    let cameras = [];
-    let currentCamIdx = 0;
-    let torchOn = false;
-    let lastScanText = '';
-    let lastScanTime = 0;
-    let audioCtx = null;
-
-    function emptyState() {
-      const today = new Date().toISOString().slice(0, 10);
-      return {
-        fields: {
-          date: today,
-          factory: '',
-          inspector: '',
-          buyer: '',
-          po: '',
-          style: '',
-          lotQty: '',
-          sampleOverride: '',
-          remarks: '',
-          sigInspectorName: '',
-          sigFactoryName: ''
-        },
-        scans: [],   // { id, code, format, time, status: 'PASS'|'FAIL'|'HOLD', remark }
-        photos: [],  // { id, dataUrl, caption, bytes }
-        sigs: { inspector: '', factory: '' }
-      };
-    }
-
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.add('show');
-      clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.remove('show'), 2400);
-    }
-
-    function loadTab(tab) {
-      currentTab = tab;
-      try {
-        const raw = localStorage.getItem(TAB_KEYS[tab]);
-        state = raw ? { ...emptyState(), ...JSON.parse(raw) } : emptyState();
-        if (!state.fields) state.fields = emptyState().fields;
-        if (!Array.isArray(state.scans)) state.scans = [];
-        if (!Array.isArray(state.photos)) state.photos = [];
-        if (!state.sigs) state.sigs = { inspector: '', factory: '' };
-      } catch (e) {
-        state = emptyState();
-      }
-      renderAll();
-    }
-
-    function saveState() {
-      const statusEl = document.getElementById('saveStatus');
-      try {
-        localStorage.setItem(TAB_KEYS[currentTab], JSON.stringify(state));
-        statusEl.textContent = 'Saved ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        statusEl.style.color = '';
-      } catch (e) {
-        statusEl.textContent = 'Storage full!';
-        statusEl.style.color = 'var(--red)';
-        showToast('Browser storage full! Remove older photos or export backup.');
-      }
-    }
-
-    async function switchTab(tab) {
-      if (tab === currentTab) return;
-      await stopScanner();
-      saveState();
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-      document.getElementById('activeTabLabel').textContent = TAB_LABELS[tab];
-      loadTab(tab);
-    }
-
-    // ANSI/ASQ Z1.4 / ISO 2859-1 Normal Level II Single Sampling — AQL 1.0
-    function calcAQL10(lotQtyRaw) {
-      const lot = parseInt(lotQtyRaw, 10);
-      if (!lot || lot <= 0) return { code: '-', sample: 0, ac: 0, re: 1 };
-      if (lot <= 13) return { code: lot <= 8 ? 'A↓' : 'B↓', sample: lot, ac: 0, re: 1 };
-      if (lot <= 280) {
-        let code = 'E';
-        if (lot <= 25) code = 'C↓E';
-        else if (lot <= 50) code = 'D↓E';
-        else if (lot <= 90) code = 'E';
-        else if (lot <= 150) code = 'F↑E';
-        else code = 'G↑E';
-        return { code, sample: 13, ac: 0, re: 1 };
-      }
-      if (lot <= 500) return { code: 'H', sample: 50, ac: 1, re: 2 };
-      if (lot <= 1200) return { code: 'J', sample: 80, ac: 2, re: 3 };
-      if (lot <= 3200) return { code: 'K', sample: 125, ac: 3, re: 4 };
-      if (lot <= 10000) return { code: 'L', sample: 200, ac: 5, re: 6 };
-      if (lot <= 35000) return { code: 'M', sample: 315, ac: 7, re: 8 };
-      if (lot <= 150000) return { code: 'N', sample: 500, ac: 10, re: 11 };
-      if (lot <= 500000) return { code: 'P', sample: 800, ac: 14, re: 15 };
-      return { code: 'Q', sample: 1250, ac: 21, re: 22 };
-    }
-
-    function updateAQLAndDecision() {
-      const aql = calcAQL10(state.fields.lotQty);
-      const override = parseInt(state.fields.sampleOverride, 10);
-      const targetSample = override > 0 ? override : aql.sample;
-      const failCount = state.scans.filter(s => s.status === 'FAIL').length;
-      const passCount = state.scans.filter(s => s.status === 'PASS').length;
-
-      document.getElementById('kpiCode').textContent = aql.code;
-      document.getElementById('kpiSample').textContent = targetSample;
-      document.getElementById('kpiAc').textContent = aql.ac;
-      document.getElementById('kpiRe').textContent = aql.re;
-      document.getElementById('scanCount').textContent = state.scans.length;
-      document.getElementById('targetCount').textContent = targetSample;
-      document.getElementById('passCount').textContent = passCount;
-      document.getElementById('failCount').textContent = failCount;
-
-      const badge = document.getElementById('decisionBadge');
-      badge.className = 'decision-badge';
-      if (state.scans.length === 0) {
-        badge.textContent = 'READY';
-        badge.classList.add('progress');
-      } else if (failCount >= aql.re) {
-        badge.textContent = 'FAIL';
-        badge.classList.add('fail');
-      } else if (targetSample > 0 && state.scans.length >= targetSample && failCount <= aql.ac) {
-        badge.textContent = 'PASS';
-        badge.classList.add('pass');
-      } else {
-        badge.textContent = `IN PROGRESS (${state.scans.length}/${targetSample || '?'})`;
-        badge.classList.add('progress');
-      }
-    }
-
-    // Bind form fields
-    document.querySelectorAll('[data-field]').forEach(el => {
-      el.addEventListener('input', () => {
-        state.fields[el.dataset.field] = el.value;
-        saveState();
-        updateAQLAndDecision();
-      });
-    });
-
-    function renderFields() {
-      document.querySelectorAll('[data-field]').forEach(el => {
-        el.value = state.fields[el.dataset.field] ?? '';
-      });
-      updateAQLAndDecision();
-    }
-
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    // Scan list
-    function renderScans() {
-      const q = (document.getElementById('searchScan').value || '').trim().toLowerCase();
-      const tbody = document.getElementById('scanTableBody');
-      const filtered = state.scans.filter(s =>
-        !q || s.code.toLowerCase().includes(q) || (s.remark || '').toLowerCase().includes(q)
-      );
-      document.getElementById('emptyScanMsg').style.display = state.scans.length === 0 ? 'block' : 'none';
-
-      tbody.innerHTML = filtered.map((s) => {
-        const idx = state.scans.indexOf(s) + 1;
-        const rowCls = s.status === 'FAIL' ? 'row-fail' : (s.status === 'HOLD' ? 'row-hold' : '');
-        return `<tr class="${rowCls}">
-          <td>${idx}</td>
-          <td class="code-cell">${escapeHtml(s.code)}</td>
-          <td>${escapeHtml(s.time)}</td>
-          <td>
-            <select onchange="updateScan('${s.id}', 'status', this.value)">
-              <option value="PASS" ${s.status === 'PASS' ? 'selected' : ''}>PASS</option>
-              <option value="FAIL" ${s.status === 'FAIL' ? 'selected' : ''}>FAIL</option>
-              <option value="HOLD" ${s.status === 'HOLD' ? 'selected' : ''}>HOLD</option>
-            </select>
-          </td>
-          <td><input type="text" value="${escapeHtml(s.remark)}" placeholder="Note..." onchange="updateScan('${s.id}', 'remark', this.value)" /></td>
-          <td class="no-print"><button class="photo-del" onclick="deleteScan('${s.id}')" title="Delete">×</button></td>
-        </tr>`;
-      }).join('');
-      updateAQLAndDecision();
-    }
-
-    function updateScan(id, key, val) {
-      const item = state.scans.find(s => s.id === id);
-      if (!item) return;
-      item[key] = val;
-      saveState();
-      renderScans();
-    }
-
-    function deleteScan(id) {
-      state.scans = state.scans.filter(s => s.id !== id);
-      saveState();
-      renderScans();
-    }
-
-    function clearScans() {
-      if (!state.scans.length) return;
-      if (!confirm('Clear all scanned cartons in this tab?')) return;
-      state.scans = [];
-      saveState();
-      renderScans();
-    }
-
-    function recordBarcode(code, formatName = 'MANUAL') {
-      const clean = String(code || '').trim();
-      if (!clean) return false;
-
-      const noDup = document.getElementById('optNoDup').checked;
-      const isDup = state.scans.some(s => s.code.toLowerCase() === clean.toLowerCase());
-
-      if (noDup && isDup) {
-        playTone('dup');
-        if (document.getElementById('optVibrate').checked && navigator.vibrate) {
-          navigator.vibrate([80, 50, 80]);
-        }
-        flashFrame('dup');
-        showBanner(`Duplicate barcode skipped: ${clean}`, 'warn');
-        return false;
-      }
-
-      const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-      state.scans.unshift({
-        id: 's_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        code: clean,
-        format: formatName,
-        time: nowStr,
-        status: 'PASS',
-        remark: isDup ? 'Duplicate scan' : ''
-      });
-      saveState();
-      renderScans();
-      playTone('ok');
-      if (document.getElementById('optVibrate').checked && navigator.vibrate) {
-        navigator.vibrate(90);
-      }
-      flashFrame('ok');
-      showBanner(`#${state.scans.length} Scanned: ${clean}${isDup ? ' (duplicate)' : ''}`, 'ok');
-      return true;
-    }
-
-    function addManualBarcode() {
-      const inp = document.getElementById('manualBarcode');
-      if (!inp.value.trim()) return;
-      recordBarcode(inp.value.trim(), 'MANUAL');
-      inp.value = '';
-      inp.focus();
-    }
-
-    // Audio beep (no external MP3 required)
-    function initAudio() {
-      try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-      } catch (e) {}
-    }
-
-    function playTone(type) {
-      if (!document.getElementById('optBeep').checked) return;
-      try {
-        initAudio();
-        if (!audioCtx) return;
-        const beep = (freq, dur, delay = 0) => {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = type === 'ok' ? 'sine' : 'square';
-          osc.frequency.value = freq;
-          gain.gain.setValueAtTime(0.14, audioCtx.currentTime + delay);
-          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + dur);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(audioCtx.currentTime + delay);
-          osc.stop(audioCtx.currentTime + delay + dur);
-        };
-        if (type === 'ok') {
-          beep(1480, 0.11, 0);
-        } else {
-          beep(420, 0.12, 0);
-          beep(320, 0.14, 0.15);
-        }
-      } catch (e) {}
-    }
-
-    function flashFrame(kind) {
-      const wrap = document.getElementById('scannerWrap');
-      wrap.classList.remove('flash-ok', 'flash-dup');
-      void wrap.offsetWidth;
-      wrap.classList.add(kind === 'ok' ? 'flash-ok' : 'flash-dup');
-      clearTimeout(flashFrame._t);
-      flashFrame._t = setTimeout(() => wrap.classList.remove('flash-ok', 'flash-dup'), 550);
-    }
-
-    function showBanner(text, kind) {
-      const b = document.getElementById('scanBanner');
-      document.getElementById('scanBannerText').textContent = text;
-      b.className = `scan-banner show ${kind}`;
-    }
-
-    function hideBanner() {
-      document.getElementById('scanBanner').classList.remove('show');
-    }
-
-    // Live Continuous Camera Barcode Scanner
-    async function startScanner() {
-      initAudio();
-      if (isScanning) return;
-      if (typeof Html5Qrcode === 'undefined') {
-        showBanner('Scanner library failed to load (check internet for first load). Use manual entry meanwhile.', 'err');
-        return;
-      }
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        showBanner('Camera API requires HTTPS (e.g., GitHub Pages). Open via https:// link.', 'err');
-        return;
-      }
-
-      document.getElementById('scannerState').textContent = 'Starting...';
-      if (!html5QrCode) {
-        html5QrCode = new Html5Qrcode('reader', {
-          experimentalFeatures: { useBarCodeDetectorIfSupported: true },
-          formatsToSupport: [
-            Html5QrcodeSupportedFormats.CODE_128,
-            Html5QrcodeSupportedFormats.CODE_39,
-            Html5QrcodeSupportedFormats.CODE_93,
-            Html5QrcodeSupportedFormats.EAN_13,
-            Html5QrcodeSupportedFormats.EAN_8,
-            Html5QrcodeSupportedFormats.UPC_A,
-            Html5QrcodeSupportedFormats.UPC_E,
-            Html5QrcodeSupportedFormats.ITF,
-            Html5QrcodeSupportedFormats.CODABAR,
-            Html5QrcodeSupportedFormats.QR_CODE,
-            Html5QrcodeSupportedFormats.DATA_MATRIX
-          ]
-        });
-      }
-
-      const config = {
-        fps: 15,
-        qrbox: (viewfinderWidth, viewfinderHeight) => {
-          const w = Math.min(Math.floor(viewfinderWidth * 0.86), 340);
-          const h = Math.min(Math.max(Math.floor(viewfinderHeight * 0.42), 110), 170);
-          return { width: w, height: h };
-        },
-        aspectRatio: 1.5
-      };
-
-      const onSuccess = (decodedText, decodedResult) => {
-        const now = Date.now();
-        if (decodedText === lastScanText && now - lastScanTime < 1800) return;
-        lastScanText = decodedText;
-        lastScanTime = now;
-        const fmt = decodedResult?.result?.format?.formatName || 'BARCODE';
-        recordBarcode(decodedText, fmt);
-        if (!document.getElementById('optContinuous').checked) {
-          stopScanner();
-        }
-      };
-
-      try {
-        // Populate camera list once to allow switching
-        if (!cameras.length) {
-          try {
-            cameras = await Html5Qrcode.getCameras();
-            const backIdx = cameras.findIndex(c => /back|rear|environment/i.test(c.label));
-            if (backIdx >= 0) currentCamIdx = backIdx;
-          } catch (e) {}
-        }
-
-        const camConstraint = cameras.length > 0 && currentCamIdx >= 0 && cameras[currentCamIdx]
-          ? { deviceId: { exact: cameras[currentCamIdx].id } }
-          : { facingMode: 'environment' };
-
-        await html5QrCode.start(camConstraint, config, onSuccess, () => {});
-        isScanning = true;
-        torchOn = false;
-        document.getElementById('scannerState').textContent = 'LIVE — Point at barcode';
-        document.getElementById('btnStartScan').disabled = true;
-        document.getElementById('btnStopScan').disabled = false;
-        document.getElementById('btnSwitchCam').style.display = cameras.length > 1 ? 'inline-flex' : 'none';
-
-        // Torch detection
-        try {
-          const caps = html5QrCode.getRunningTrackCameraCapabilities();
-          const hasTorch = caps && typeof caps.torchFeature === 'function' && caps.torchFeature().isSupported();
-          document.getElementById('btnTorch').style.display = hasTorch ? 'inline-flex' : 'none';
-        } catch (e) {
-          document.getElementById('btnTorch').style.display = 'none';
-        }
-      } catch (err) {
-        document.getElementById('scannerState').textContent = 'Stopped';
-        showBanner('Camera error: ' + (err?.message || err) + '. Allow camera permission in browser settings.', 'err');
-      }
-    }
-
-    async function stopScanner() {
-      if (!html5QrCode || !isScanning) return;
-      try {
-        await html5QrCode.stop();
-        html5QrCode.clear();
-      } catch (e) {}
-      isScanning = false;
-      torchOn = false;
-      document.getElementById('scannerState').textContent = 'Stopped';
-      document.getElementById('btnStartScan').disabled = false;
-      document.getElementById('btnStopScan').disabled = true;
-      document.getElementById('btnTorch').style.display = 'none';
-      document.getElementById('btnTorch').textContent = '🔦 Flash';
-    }
-
-    async function toggleTorch() {
-      if (!html5QrCode || !isScanning) return;
-      try {
-        torchOn = !torchOn;
-        await html5QrCode.getRunningTrackCameraCapabilities().torchFeature().apply(torchOn);
-        document.getElementById('btnTorch').textContent = torchOn ? '🔦 Flash ON' : '🔦 Flash';
-      } catch (e) {
-        showToast('Flash not available on this lens');
-      }
-    }
-
-    async function switchCamera() {
-      if (cameras.length < 2) return;
-      currentCamIdx = (currentCamIdx + 1) % cameras.length;
-      await stopScanner();
-      await startScanner();
-    }
-
-    // 3-Column Auto-Compressed Photo Grid
-    function compressImage(file, maxDim = 1024, quality = 0.62) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onerror = reject;
-        reader.onload = () => {
-          const img = new Image();
-          img.onerror = reject;
-          img.onload = () => {
-            let { width, height } = img;
-            if (width > maxDim || height > maxDim) {
-              const scale = maxDim / Math.max(width, height);
-              width = Math.round(width * scale);
-              height = Math.round(height * scale);
-            }
-            const canvas = document.createElement('canvas');
-            canvas.width = width;
-            canvas.height = height;
-            const ctx = canvas.getContext('2d');
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 0, width, height);
-            ctx.drawImage(img, 0, 0, width, height);
-            const dataUrl = canvas.toDataURL('image/jpeg', quality);
-            const approxBytes = Math.round((dataUrl.length - 23) * 0.75);
-            resolve({ dataUrl, approxBytes });
-          };
-          img.src = reader.result;
-        };
-        reader.readAsDataURL(file);
-      });
-    }
-
-    async function handlePhotos(fileList) {
-      if (!fileList || !fileList.length) return;
-      showToast('Compressing photo(s)...');
-      for (const file of fileList) {
-        try {
-          const { dataUrl, approxBytes } = await compressImage(file);
-          state.photos.push({
-            id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-            dataUrl,
-            caption: '',
-            bytes: approxBytes
-          });
-        } catch (e) {
-          showToast('Could not read one image');
-        }
-      }
-      document.getElementById('camPhotoInput').value = '';
-      document.getElementById('galPhotoInput').value = '';
-      saveState();
-      renderPhotos();
-    }
-
-    function renderPhotos() {
-      const grid = document.getElementById('photoGrid');
-      const totalBytes = state.photos.reduce((sum, p) => sum + (p.bytes || 0), 0);
-      const mb = totalBytes / (1024 * 1024);
-      const pill = document.getElementById('photoSizePill');
-      pill.textContent = `${state.photos.length} photo${state.photos.length === 1 ? '' : 's'} · ${mb.toFixed(2)} MB / 5.0 MB`;
-      pill.className = 'size-pill' + (mb > 5 ? ' over' : (mb > 3.8 ? ' warn' : ''));
-
-      document.getElementById('emptyPhotoMsg').style.display = state.photos.length === 0 ? 'block' : 'none';
-      grid.innerHTML = state.photos.map((p, i) => `
-        <div class="photo-item">
-          <img src="${p.dataUrl}" alt="Photo ${i + 1}" />
-          <div class="photo-meta">
-            <input type="text" value="${escapeHtml(p.caption)}" placeholder="Caption ${i + 1}" onchange="updatePhotoCaption('${p.id}', this.value)" />
-            <button class="photo-del no-print" onclick="deletePhoto('${p.id}')" title="Remove">×</button>
+      <!-- Sampling Plan Engine Switch -->
+      <div class="sample-banner">
+        <div class="toggle-row">
+          <div style="font-size:13px; font-weight:800;">Sampling Plan Mode</div>
+          <div class="seg">
+            <button type="button" id="modeS3" class="active">Oct 2026 (S-3 Mod)</button>
+            <button type="button" id="modeLegacy">Legacy Draft Table</button>
           </div>
         </div>
-      `).join('');
+        <div id="planNoteBox" class="info-strip">
+          <strong>Active Rule:</strong> Carton Inspection Level S-3 Modified (AQL 1.0, Oct 2026) — Up to 35,000 cartons: pull <strong>13</strong> (Ac 0 / Re 1); 35,001–150,000: pull <strong>50</strong> (Ac 0 / Re 1). If total cartons &le; sample size, inspect 100%.
+        </div>
+        <div id="legacyWarnBox" class="warn-strip hidden">
+          <strong>Comparison Mode Only:</strong> Showing the older draft Excel table (sample sizes 2 to 32). The updated Oct 2026 Level S-3 Modified table supersedes this draft for official inspections.
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-meta">
+            <span id="progLabel">Cartons Scanned: 0 / 0</span>
+            <span id="progCounts">OK: 0 • NOT OK: 0</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" id="progFill"></div></div>
+        </div>
+      </div>
+
+      <!-- Draft Management -->
+      <details class="box" style="margin-top:12px;">
+        <summary>Drafts &amp; Backup (Save / Load / New Report / JSON)</summary>
+        <div class="btn-row" style="margin-top:10px;">
+          <button type="button" class="btn btn-dark btn-sm" id="btnSaveDraft">Save Named Draft</button>
+          <button type="button" class="btn btn-light btn-sm" id="btnNewReport">New Inspection</button>
+          <button type="button" class="btn btn-light btn-sm" id="btnExportJson">Export JSON</button>
+          <label class="btn btn-light btn-sm" style="cursor:pointer;">
+            Import JSON
+            <input type="file" id="inpImportJson" accept=".json,application/json" class="hidden">
+          </label>
+        </div>
+        <div id="draftList"></div>
+      </details>
+    </div>
+  </section>
+
+  <!-- SECTION 2: BARCODE / QR SCANNER -->
+  <section id="sec-scan" class="anchor no-print">
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title"><span class="step-num">2</span> Scan Carton Barcode / QR</h2>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button type="button" class="btn btn-light btn-sm" id="btnMute">Sound: ON</button>
+          <button type="button" class="btn btn-light btn-sm" id="btnReDiag">Re-check</button>
+        </div>
+      </div>
+
+      <!-- Camera Diagnostics -->
+      <div class="diag-pills" id="diagPills"></div>
+      <div id="diagBanner" class="warn-strip hidden"></div>
+
+      <!-- Always-Working Photo Camera Buttons -->
+      <div class="btn-grid-2" style="margin-top:10px;">
+        <label class="btn btn-blue btn-full" style="cursor:pointer; text-align:center;">
+          Open Phone Camera<br><small style="font-weight:500; opacity:.9;">(Photo Scan — Always Works)</small>
+          <input type="file" id="nativeCamInput" accept="image/*" capture="environment" class="hidden">
+        </label>
+        <label class="btn btn-light btn-full" style="cursor:pointer; text-align:center;">
+          Gallery Photo<br><small style="font-weight:500;">(Pick Saved Image)</small>
+          <input type="file" id="galleryInput" accept="image/*" class="hidden">
+        </label>
+      </div>
+
+      <div id="photoStatus" class="hidden"></div>
+
+      <!-- Live Video Camera Section -->
+      <div style="margin-top:12px; padding-top:12px; border-top:1px solid #e2e8f0;">
+        <div class="btn-row" style="justify-content:space-between; align-items:center;">
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-ok btn-sm" id="btnStartCam">Start Live Camera</button>
+            <button type="button" class="btn btn-fail btn-sm hidden" id="btnStopCam">Stop Camera</button>
+          </div>
+          <div class="seg">
+            <button type="button" id="guideWide" class="active">Barcode (Wide)</button>
+            <button type="button" id="guideQR">QR (Square)</button>
+          </div>
+        </div>
+
+        <div class="cam-controls hidden" id="camControls">
+          <select id="camSelect" style="min-height:38px; padding:5px 8px; font-size:13px; flex:1; min-width:140px;"></select>
+          <button type="button" class="btn btn-light btn-sm hidden" id="btnTorch">Flash: OFF</button>
+          <div class="hidden" id="zoomWrap" style="display:flex; align-items:center; gap:6px; font-size:12px; font-weight:700;">
+            Zoom <input type="range" id="zoomRange" min="1" max="4" step="0.1" value="1" style="width:90px;">
+          </div>
+        </div>
+
+        <div class="scanner-box" id="scannerBox">
+          <video id="videoEl" playsinline webkit-playsinline muted autoplay class="hidden"></video>
+          <div class="scan-overlay hidden" id="scanOverlay">
+            <div class="scan-guide wide" id="scanGuide"><div class="scan-line"></div></div>
+          </div>
+          <div class="scan-flash" id="scanFlash"></div>
+          <div class="scanner-placeholder" id="camPlaceholder">
+            Tap <strong>Start Live Camera</strong> for continuous video scanning<br>
+            <span style="font-size:12px;">(Works directly in Chrome on HTTPS — e.g., GitHub Pages / Netlify. If inside a preview window, use <strong>Open Phone Camera</strong> above.)</span>
+          </div>
+        </div>
+        <div id="liveCamMsg" class="sub" style="margin-top:6px;"></div>
+      </div>
+
+      <!-- Handheld Bluetooth/USB Scanner & Manual Entry -->
+      <div style="margin-top:14px; padding-top:12px; border-top:1px solid #e2e8f0;">
+        <label class="fld">
+          Bluetooth / USB Scanner or Manual Carton No.
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="manualInput" placeholder="Scan or type carton / SSCC / QR text &amp; press Enter" autocomplete="off">
+            <button type="button" class="btn btn-dark" id="btnManualAdd" style="flex-shrink:0;">Load</button>
+          </div>
+        </label>
+        <div class="btn-row" style="margin-top:8px;">
+          <button type="button" class="btn btn-light btn-sm" id="btnSimulate">Simulate Sample Carton</button>
+          <span class="sub" style="align-self:center;">Supports plain carton #, GS1 SSCC-18, JSON, URL params &amp; KEY:VALUE pairs.</span>
+        </div>
+      </div>
+
+      <!-- Active Carton Evaluation Card -->
+      <div class="eval-card" id="evalCard">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <div style="font-weight:800; font-size:14.5px;" id="evalTitle">Ready — Scan or enter a carton to inspect</div>
+          <button type="button" class="btn btn-light btn-sm hidden" id="btnCancelEval">Cancel</button>
+        </div>
+
+        <div id="evalBody" class="hidden" style="margin-top:10px;">
+          <div class="grid">
+            <label class="fld">
+              Carton No. (Editable)
+              <input type="text" id="evalCartonNo" placeholder="e.g. CTN-001">
+            </label>
+            <label class="fld">
+              Raw Scanned Data
+              <input type="text" id="evalRaw" readonly style="background:#f1f5f9; font-size:12.5px;">
+            </label>
+          </div>
+
+          <div style="margin-top:10px; font-size:12.5px; font-weight:700; color:#334155;">Quick Defect Tags (Tap for NOT OK remarks)</div>
+          <div class="chip-wrap" id="defectChips"></div>
+
+          <label class="fld" style="margin-top:6px;">
+            Carton Remark (Optional for OK, recommended for NOT OK)
+            <input type="text" id="evalRemark" placeholder="Enter issue or note...">
+          </label>
+
+          <div class="btn-grid-2" style="margin-top:10px;">
+            <button type="button" class="btn btn-ok" id="btnMarkOK" style="min-height:54px; font-size:16px;">&#10003; OK (PASS)</button>
+            <button type="button" class="btn btn-fail" id="btnMarkFail" style="min-height:54px; font-size:16px;">&#10007; NOT OK (FAIL)</button>
+          </div>
+          <div id="dupWarn" class="warn-strip hidden" style="margin-top:8px;"></div>
+        </div>
+      </div>
+
+      <!-- Scanned Cartons List -->
+      <div style="margin-top:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <div style="font-weight:800; font-size:14.5px;">Scanned Cartons (<span id="listCount">0</span>)</div>
+          <button type="button" class="btn btn-light btn-sm" id="btnClearCartons">Clear All Cartons</button>
+        </div>
+        <div class="carton-list" id="cartonList">
+          <div class="sub" style="padding:10px; text-align:center;">No cartons scanned yet.</div>
+        </div>
+      </div>
+
+      <!-- Troubleshooting Guide -->
+      <details class="box" style="margin-top:14px;">
+        <summary>Mobile Camera Troubleshooting Guide (Live Camera Open Nowenne Nathnam)</summary>
+        <ul style="margin:8px 0 0; padding-left:18px; font-size:13px; color:#334155;">
+          <li><strong>Preview / Chat Window:</strong> Sandbox preview iframes &amp; <code>file://</code> links block live camera video. Use <strong>Open Phone Camera (Photo Scan)</strong> directly, or host this HTML file on HTTPS (GitHub Pages / Netlify).</li>
+          <li><strong>In-App Browsers:</strong> WhatsApp / Messenger / Facebook browsers often block camera access. Tap the menu and choose <em>Open in Chrome</em> (Android) or <em>Open in Safari</em> (iOS).</li>
+          <li><strong>Permission Blocked:</strong> Tap the lock/settings icon next to the URL bar in Chrome &rarr; Permissions &rarr; Camera &rarr; <em>Allow</em> &rarr; Refresh.</li>
+          <li><strong>1D Barcode Tip:</strong> Hold long carton barcodes horizontally inside the <strong>Barcode (Wide)</strong> guide, avoid shiny tape glare, and move slightly back if camera struggles to focus.</li>
+          <li><strong>Offline Photo Decoder:</strong> Built-in JS scanner reads <strong>Code 128, Code 39, EAN-13 &amp; ITF-14</strong> offline; Android Chrome's native engine also reads <strong>QR, DataMatrix &amp; PDF417</strong> automatically.</li>
+        </ul>
+      </details>
+    </div>
+  </section>
+
+  <!-- SECTION 3: REPORT, SIGNATURES & EXPORT -->
+  <section id="sec-report" class="anchor">
+    <div class="card report-card">
+      <div class="card-head no-print">
+        <h2 class="card-title"><span class="step-num">3</span> Report, Signatures &amp; Export</h2>
+        <div class="btn-row">
+          <button type="button" class="btn btn-dark btn-sm" id="btnPrint">Print / Save A4 PDF</button>
+          <button type="button" class="btn btn-ok btn-sm" id="btnExportXlsx">Export Excel (.xlsx)</button>
+          <button type="button" class="btn btn-light btn-sm" id="btnExportCsv">CSV</button>
+        </div>
+      </div>
+
+      <!-- Editable Overall Remarks & Auto Summarize -->
+      <div class="no-print" style="margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px; flex-wrap:wrap;">
+          <label for="inpRemarks" style="font-size:13px; font-weight:700; color:#334155;">Overall Report Remarks</label>
+          <button type="button" class="btn btn-light btn-sm" id="btnAutoSummary">Auto-summarize Defects</button>
+        </div>
+        <textarea id="inpRemarks" placeholder="Overall findings, corrective actions, or notes..."></textarea>
+      </div>
+
+      <!-- Printable A4 Report Pages Container -->
+      <div class="report-scroll" id="reportPages"></div>
+
+      <!-- Interactive Touch Signature Pads (No-Print) -->
+      <div class="no-print" style="margin-top:14px; padding:12px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:12px;">
+        <div style="font-weight:800; font-size:14px; margin-bottom:8px;">Touch Digital Signatures (Draw with finger or mouse)</div>
+        <div class="grid">
+          <div class="sig-wrap">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:12.5px; font-weight:700;">Factory Signature</span>
+              <button type="button" class="btn btn-light btn-sm" id="btnClearSigFactory">Clear</button>
+            </div>
+            <canvas id="sigFactoryPad" class="sig-canvas" width="400" height="120"></canvas>
+            <span class="sub" id="sigFactoryPlantLbl"></span>
+          </div>
+          <div class="sig-wrap">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:12.5px; font-weight:700;">Auditor Signature</span>
+              <button type="button" class="btn btn-light btn-sm" id="btnClearSigAuditor">Clear</button>
+            </div>
+            <canvas id="sigAuditorPad" class="sig-canvas" width="400" height="120"></canvas>
+            <span class="sub" id="sigAuditorNameLbl"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Google Sheets Sync -->
+      <details class="box no-print" style="margin-top:12px;">
+        <summary>Google Sheets Sync (Optional Apps Script Webhook)</summary>
+        <div style="margin-top:10px; display:flex; flex-direction:column; gap:8px;">
+          <label class="fld">
+            Apps Script Web App URL (POST endpoint)
+            <input type="url" id="inpSheetsUrl" placeholder="https://script.google.com/macros/s/.../exec">
+          </label>
+          <div class="btn-row">
+            <button type="button" class="btn btn-blue btn-sm" id="btnSyncSheets">Send Report to Google Sheets</button>
+            <button type="button" class="btn btn-light btn-sm" id="btnCopyGas">Copy Sample Apps Script</button>
+          </div>
+          <div id="syncStatus" class="sub"></div>
+          <div class="code-block" id="gasSnippet">function doPost(e) {
+  var data = JSON.parse(e.postData.contents);
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+  if (sh.getLastRow() === 0) {
+    sh.appendRow(["Timestamp","Plant","Date","Brand","Style","PO","OrderQty","ShipQty","TotalCartons","Pulled","OK","NotOK","Result","Auditor","FactoryRep","Remarks","CartonsJSON"]);
+  }
+  sh.appendRow([new Date(),data.plant,data.date,data.brand,data.style,data.po,data.orderQty,data.shipQty,data.totalCartons,data.sampleSize,data.okCount,data.failCount,data.result,data.auditor,data.factoryRep,data.remarks,JSON.stringify(data.cartons)]);
+  return ContentService.createTextOutput(JSON.stringify({status:"ok"})).setMimeType(ContentService.MimeType.JSON);
+}</div>
+        </div>
+      </details>
+
+      <!-- Bottom Export Row -->
+      <div class="btn-row no-print" style="margin-top:14px; justify-content:center;">
+        <button type="button" class="btn btn-dark" id="btnPrintBottom">Print / Save A4 PDF</button>
+        <button type="button" class="btn btn-ok" id="btnExportXlsxBottom">Download Excel (.xlsx)</button>
+        <button type="button" class="btn btn-light" id="btnExportCsvBottom">Download CSV</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div class="toast" id="toast"></div>
+<canvas id="workCanvas" class="hidden"></canvas>
+
+<script>
+(function() {
+  "use strict";
+
+  /* ==================== CONSTANTS & TABLES ==================== */
+  const STORAGE_KEY = "pvh_carton_active_v3";
+  const DRAFTS_KEY = "pvh_carton_drafts_v3";
+
+  const PLANTS = {
+    "Jay Jay Mills Lanka (PVT) Ltd - K1 Matara": { badge: "K1 Matara", code: "K1" },
+    "Jay Jay Mills Lanka (PVT) Ltd - M2 Mannar": { badge: "M2 Mannar", code: "M2" },
+    "Jay Jay Mills Lanka (PVT) Ltd - C5 Avissawella": { badge: "C5 Avissawella", code: "C5" }
+  };
+
+  const DEFECT_CHIPS = [
+    "Wrong Qty",
+    "Wrong Size Ratio",
+    "Wrong Style/Color",
+    "Barcode Unreadable",
+    "Wrong PO",
+    "Damaged Carton",
+    "Missing Sticker",
+    "Weight Mismatch"
+  ];
+
+  // Official Oct 2026 Level S-3 Modified (AQL 1.0)
+  const S3_MOD_TABLE = [
+    { label: "up to 35000*", min: 1, max: 35000, sample: 13, ac: 0, re: 1 },
+    { label: "35001 to 150000", min: 35001, max: 150000, sample: 50, ac: 0, re: 1 }
+  ];
+
+  // Legacy Draft Excel Table (for comparison only)
+  const LEGACY_TABLE = [
+    { label: "2 to 8", min: 2, max: 8, sample: 2, ac: 0, re: 1 },
+    { label: "9 to 15", min: 9, max: 15, sample: 2, ac: 0, re: 1 },
+    { label: "16 to 25", min: 16, max: 25, sample: 3, ac: 0, re: 1 },
+    { label: "26 to 50", min: 26, max: 50, sample: 3, ac: 0, re: 1 },
+    { label: "51 to 90", min: 51, max: 90, sample: 5, ac: 0, re: 1 },
+    { label: "91 to 150", min: 91, max: 150, sample: 5, ac: 0, re: 1 },
+    { label: "151 to 280", min: 151, max: 280, sample: 8, ac: 0, re: 1 },
+    { label: "281 to 500", min: 281, max: 500, sample: 8, ac: 0, re: 1 },
+    { label: "501 to 1200", min: 501, max: 1200, sample: 13, ac: 0, re: 1 },
+    { label: "1201 to 3200", min: 1201, max: 3200, sample: 13, ac: 0, re: 1 },
+    { label: "3201 to 10000", min: 3201, max: 10000, sample: 20, ac: 0, re: 1 },
+    { label: "10001 to 35000", min: 10001, max: 35000, sample: 20, ac: 0, re: 1 },
+    { label: "35001 to 150000", min: 35001, max: 150000, sample: 32, ac: 0, re: 1 }
+  ];
+
+  // ISO/IEC 15417 Code 128 patterns (verified unique & valid)
+  const CODE128_PATTERNS = [
+    "212222","222122","222221","121223","121322","131222","122213","122312","132212","221213",
+    "221312","231212","112232","122132","122231","113222","123122","123221","223211","221132",
+    "221231","213212","223112","312131","311222","321122","321221","312212","322112","322211",
+    "212123","212321","232121","111323","131123","131321","112313","132113","132311","211313",
+    "231113","231311","112133","112331","132131","113123","113321","133121","313121","211331",
+    "231131","213113","213311","213131","311123","311321","331121","312113","312311","332111",
+    "314111","221411","431111","111224","111422","121124","121421","141122","141221","112214",
+    "112412","122114","122411","142112","142211","241211","221114","413111","241112","134111",
+    "111242","121142","121241","114212","124112","124211","411212","421112","421211","212141",
+    "214121","412121","111143","111341","131141","114113","114311","411113","411311","113141",
+    "114131","311141","411131","211412","211214","211232","2331112"
+  ];
+  const CODE128_MAP = {};
+  CODE128_PATTERNS.forEach((p, i) => { CODE128_MAP[p] = i; });
+
+  const CODE39_MAP = {
+    "nnnwwnwnn":"0","wnnwnnnnw":"1","nnwwnnnnw":"2","wnwwnnnnn":"3","nnnwwnnnw":"4",
+    "wnnwwnnnn":"5","nnwwwnnnn":"6","nnnwnnwnw":"7","wnnwnnwnn":"8","nnwwnnwnn":"9",
+    "wnnnnwnnw":"A","nnwnnwnnw":"B","wnwnnwnnn":"C","nnnnwwnnw":"D","wnnnwwnnn":"E",
+    "nnwnwwnnn":"F","nnnnnwwnw":"G","wnnnnwwnn":"H","nnwnnwwnn":"I","nnnnwwwnn":"J",
+    "wnnnnnnww":"K","nnwnnnnww":"L","wnwnnnnwn":"M","nnnnwnnww":"N","wnnnwnnwn":"O",
+    "nnwnwnnwn":"P","nnnnnnwww":"Q","wnnnnnwwn":"R","nnwnnnwwn":"S","nnnnwnwwn":"T",
+    "wwnnnnnnw":"U","nwwnnnnnw":"V","wwwnnnnnn":"W","nwnnwnnnw":"X","wwnnwnnnn":"Y",
+    "nwwnwnnnn":"Z","nwnnnnwnw":"-","wwnnnnwnn":".","nwwnnnwnn":" ","nwnwnwnnn":"$",
+    "nwnwnnnwn":"/","nwnnnwnwn":"+","nnnwnwnwn":"%","nwnnwnwnn":"*"
+  };
+
+  const EAN_L = ["3211","2221","2122","1411","1132","1231","1114","1312","1213","3112"];
+  const EAN_G = EAN_L.map(p => p.split("").reverse().join(""));
+  const EAN_PARITY = ["LLLLLL","LLGLGG","LLGGLG","LLGGGL","LGLLGG","LGGLLG","LGGGLL","LGLGLG","LGLGGL","LGGLGL"];
+  const EAN_L_MAP = {}, EAN_G_MAP = {};
+  EAN_L.forEach((p, i) => { EAN_L_MAP[p] = i; });
+  EAN_G.forEach((p, i) => { EAN_G_MAP[p] = i; });
+
+  const ITF_MAP = {
+    "nnwwn":"0","wnnnw":"1","nwnnw":"2","wwnnn":"3","nnwnw":"4",
+    "wnwnn":"5","nwwnn":"6","nnnww":"7","wnnwn":"8","nwnwn":"9"
+  };
+
+  /* ==================== STATE ==================== */
+  function todayISO() {
+    const d = new Date();
+    const off = d.getTimezoneOffset();
+    const local = new Date(d.getTime() - off * 60000);
+    return local.toISOString().slice(0, 10);
+  }
+
+  function defaultState() {
+    return {
+      plantSelect: "Jay Jay Mills Lanka (PVT) Ltd - K1 Matara",
+      plantCustom: "",
+      date: todayISO(),
+      brand: "PVH / CK / TH",
+      style: "",
+      po: "",
+      orderQty: "",
+      shipQty: "",
+      shipDate: "",
+      totalCartons: "",
+      auditor: "",
+      factoryRep: "",
+      samplingMode: "S3", // "S3" | "LEGACY"
+      remarks: "",
+      sheetsUrl: "",
+      sigFactory: "",
+      sigAuditor: "",
+      cartons: [], // {id, cartonNo, raw, status:"OK"|"NOT OK", remark, ts}
+      muted: false
+    };
+  }
+
+  let state = defaultState();
+  let editingId = null;
+  let selectedDefects = new Set();
+  let activeStream = null;
+  let scanLoopTimer = null;
+  let barcodeDetector = null;
+  let torchOn = false;
+  let lastScanText = "";
+  let lastScanTime = 0;
+  let audioCtx = null;
+
+  /* ==================== DOM HELPERS ==================== */
+  const $ = id => document.getElementById(id);
+  function escHtml(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, m => (
+      {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]
+    ));
+  }
+  function toast(msg, ms = 2400) {
+    const el = $("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove("show"), ms);
+  }
+
+  function getPlantFull() {
+    if (state.plantSelect === "__CUSTOM__") {
+      return (state.plantCustom || "").trim() || "Custom Plant / Factory";
     }
-
-    function updatePhotoCaption(id, val) {
-      const p = state.photos.find(x => x.id === id);
-      if (p) { p.caption = val; saveState(); }
+    return state.plantSelect;
+  }
+  function getPlantBadge() {
+    if (state.plantSelect === "__CUSTOM__") {
+      const c = (state.plantCustom || "").trim();
+      return c ? c.slice(0, 18) : "Custom Plant";
     }
+    return (PLANTS[state.plantSelect] && PLANTS[state.plantSelect].badge) || state.plantSelect;
+  }
+  function getPlantCode() {
+    if (state.plantSelect === "__CUSTOM__") return "CUST";
+    return (PLANTS[state.plantSelect] && PLANTS[state.plantSelect].code) || "PLT";
+  }
 
-    function deletePhoto(id) {
-      state.photos = state.photos.filter(x => x.id !== id);
-      saveState();
-      renderPhotos();
+  /* ==================== SAMPLING ENGINE ==================== */
+  function computeSampling() {
+    const lot = parseInt(state.totalCartons, 10);
+    if (!lot || lot < 1) {
+      return { lot: 0, sampleSize: 0, ac: 0, re: 1, rowIndex: -1, isFull: false, label: "Enter Total" };
     }
-
-    // Dual Signature Pads
-    const sigPads = {};
-    function setupSigPad(key, canvasId) {
-      const canvas = document.getElementById(canvasId);
-      const ctx = canvas.getContext('2d');
-      let drawing = false;
-
-      function resizeAndRestore() {
-        const rect = canvas.getBoundingClientRect();
-        const w = Math.max(240, Math.round(rect.width));
-        const h = 130;
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = w * dpr;
-        canvas.height = h * dpr;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.lineWidth = 2.2;
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        ctx.strokeStyle = '#0f172a';
-        ctx.clearRect(0, 0, w, h);
-        if (state.sigs[key]) {
-          const img = new Image();
-          img.onload = () => ctx.drawImage(img, 0, 0, w, h);
-          img.src = state.sigs[key];
+    const table = state.samplingMode === "S3" ? S3_MOD_TABLE : LEGACY_TABLE;
+    if (state.samplingMode === "S3") {
+      if (lot <= 35000) {
+        const isFull = lot <= 13;
+        return {
+          lot, sampleSize: isFull ? lot : 13, ac: 0, re: 1, rowIndex: 0, isFull,
+          label: isFull ? "100% Inspection" : "Level S-3 Mod (Ac 0 / Re 1)"
+        };
+      }
+      return {
+        lot, sampleSize: 50, ac: 0, re: 1, rowIndex: 1, isFull: false,
+        label: "Level S-3 Mod (Ac 0 / Re 1)"
+      };
+    } else {
+      // Legacy Excel Draft Table
+      if (lot === 1) return { lot, sampleSize: 1, ac: 0, re: 1, rowIndex: 0, isFull: true, label: "100% (Legacy)" };
+      for (let i = 0; i < table.length; i++) {
+        if (lot >= table[i].min && lot <= table[i].max) {
+          return {
+            lot, sampleSize: table[i].sample, ac: 0, re: 1, rowIndex: i, isFull: lot <= table[i].sample,
+            label: "Legacy Draft (" + table[i].label + ")"
+          };
         }
       }
+      return { lot, sampleSize: 32, ac: 0, re: 1, rowIndex: table.length - 1, isFull: false, label: "Legacy Draft (max 32)" };
+    }
+  }
 
-      function getPos(e) {
-        const r = canvas.getBoundingClientRect();
-        return { x: e.clientX - r.left, y: e.clientY - r.top };
+  function computeResult() {
+    const sp = computeSampling();
+    const okCount = state.cartons.filter(c => c.status === "OK").length;
+    const failCount = state.cartons.filter(c => c.status === "NOT OK").length;
+    const total = state.cartons.length;
+    let status = "IN PROGRESS", cls = "prog";
+    if (failCount >= sp.re && total > 0) {
+      status = "FAIL"; cls = "fail";
+    } else if (sp.sampleSize > 0 && total >= sp.sampleSize && failCount <= sp.ac) {
+      status = "PASS"; cls = "pass";
+    } else if (sp.sampleSize === 0 && total > 0 && failCount === 0) {
+      status = "IN PROGRESS"; cls = "prog";
+    }
+    return { sp, okCount, failCount, total, status, cls };
+  }
+
+  /* ==================== PERSISTENCE ==================== */
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      const t = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      $("autosaveStamp").textContent = "Saved " + t;
+    } catch (e) {
+      $("autosaveStamp").textContent = "Storage full";
+    }
+  }
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        state = Object.assign(defaultState(), parsed);
+        if (!Array.isArray(state.cartons)) state.cartons = [];
+      }
+    } catch (e) {
+      state = defaultState();
+    }
+  }
+  function getDrafts() {
+    try { return JSON.parse(localStorage.getItem(DRAFTS_KEY) || "[]"); }
+    catch (e) { return []; }
+  }
+  function saveDrafts(arr) {
+    localStorage.setItem(DRAFTS_KEY, JSON.stringify(arr));
+  }
+
+  /* ==================== AUDIO & HAPTICS ==================== */
+  function beep(ok = true) {
+    if (state.muted) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = ok ? "sine" : "square";
+      osc.frequency.value = ok ? 920 : 280;
+      gain.gain.value = 0.14;
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + (ok ? 0.11 : 0.24));
+    } catch (e) {}
+    try { if (navigator.vibrate) navigator.vibrate(ok ? 65 : [110, 50, 110]); } catch (e) {}
+  }
+
+  /* ==================== SMART BARCODE / QR PARSER ==================== */
+  function parsePayload(rawStr) {
+    const raw = String(rawStr || "").trim();
+    const out = { cartonNo: raw, style: "", po: "", raw };
+    if (!raw) return out;
+
+    // 1. JSON payload
+    if (raw.startsWith("{") && raw.endsWith("}")) {
+      try {
+        const j = JSON.parse(raw);
+        out.cartonNo = String(j.cartonNo || j.carton || j.ctn || j.sscc || j.id || j.box || raw).trim();
+        out.style = String(j.style || j.styleNo || "").trim();
+        out.po = String(j.po || j.PO || j.poNumber || "").trim();
+        return out;
+      } catch (e) {}
+    }
+
+    // 2. URL query string
+    if (/^https?:\/\//i.test(raw) || raw.includes("?") && raw.includes("=")) {
+      try {
+        const qPart = raw.includes("?") ? raw.split("?")[1] : raw;
+        const p = new URLSearchParams(qPart);
+        const ctn = p.get("carton") || p.get("ctn") || p.get("cartonNo") || p.get("sscc") || p.get("id");
+        if (ctn) out.cartonNo = ctn.trim();
+        out.style = (p.get("style") || "").trim();
+        out.po = (p.get("po") || p.get("PO") || "").trim();
+        return out;
+      } catch (e) {}
+    }
+
+    // 3. KEY:VALUE / KEY=VALUE delimited by | or ; or newline
+    if ((raw.includes(":") || raw.includes("=")) && (raw.includes("|") || raw.includes(";") || raw.includes("\n"))) {
+      const parts = raw.split(/[|;\n]+/);
+      parts.forEach(part => {
+        const m = part.match(/^\s*([^:=]+?)\s*[:=]\s*(.+?)\s*$/);
+        if (!m) return;
+        const k = m[1].toLowerCase().replace(/[^a-z0-9]/g, "");
+        const v = m[2].trim();
+        if (/^(carton|cartonno|ctn|ctnno|box|sscc|id|no)$/.test(k)) out.cartonNo = v;
+        if (/^(style|styleno|item)$/.test(k)) out.style = v;
+        if (/^(po|pono|ponumber|order)$/.test(k)) out.po = v;
+      });
+      return out;
+    }
+
+    // 4. GS1 SSCC-18 e.g. (00)123456789012345678 or 00123456789012345678
+    const gs1 = raw.replace(/\s+/g, "");
+    const mGs1 = gs1.match(/^\(?00\)?(\d{18})$/);
+    if (mGs1) {
+      out.cartonNo = mGs1[1];
+      return out;
+    }
+
+    return out;
+  }
+
+  /* ==================== DIAGNOSTICS & BARCODE DETECTOR INIT ==================== */
+  function initBarcodeDetector() {
+    if (!("BarcodeDetector" in window)) return false;
+    try {
+      const wanted = ["code_128","code_39","code_93","codabar","ean_13","ean_8","itf","upc_a","upc_e","qr_code","data_matrix","pdf417","aztec"];
+      barcodeDetector = new window.BarcodeDetector({ formats: wanted });
+      return true;
+    } catch (e) {
+      try { barcodeDetector = new window.BarcodeDetector(); return true; }
+      catch (e2) { barcodeDetector = null; return false; }
+    }
+  }
+
+  function runDiagnostics() {
+    const isSecure = window.isSecureContext === true;
+    const proto = location.protocol;
+    let inIframe = false;
+    try { inIframe = window.self !== window.top; } catch (e) { inIframe = true; }
+    const hasCamApi = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+    const hasBD = initBarcodeDetector();
+
+    const pills = [];
+    pills.push({ ok: isSecure && (proto === "https:" || location.hostname === "localhost"), txt: (isSecure ? "✓ " : "⚠ ") + proto });
+    pills.push({ cls: inIframe ? "warn" : "ok", txt: inIframe ? "⚠ Inside iframe" : "✓ Direct window" });
+    pills.push({ cls: hasCamApi ? "ok" : "err", txt: hasCamApi ? "✓ Camera API" : "✕ No Camera API" });
+    pills.push({ cls: hasBD ? "ok" : "warn", txt: hasBD ? "✓ Native BarcodeDetector" : "⚠ JS 1D Fallback" });
+
+    $("diagPills").innerHTML = pills.map(p => {
+      const c = p.cls || (p.ok ? "ok" : "warn");
+      return `<span class="dpill ${c}">${escHtml(p.txt)}</span>`;
+    }).join("");
+
+    const banner = $("diagBanner");
+    if (inIframe || proto === "file:" || (!isSecure && location.hostname !== "localhost")) {
+      const reason = inIframe
+        ? "Preview iframe ekak athule run wenne (sandbox blocks live video camera)."
+        : proto === "file:"
+          ? "file:// link ekakin open karala thiyenne (browsers block live video on file://)."
+          : "Non-HTTPS connection (live video requires HTTPS).";
+      banner.innerHTML =
+        `<strong>Live Camera Restricted:</strong> ${reason}<br>` +
+        `<strong>Dan use karanna:</strong> Udama thiyena <strong>"Open Phone Camera (Photo Scan)"</strong> tap karanna — eka iframe/offline eketh wada karanawa! Live video scan ona nam me HTML file eka <strong>GitHub Pages / Netlify</strong> (HTTPS) walata dala kelinma <strong>Google Chrome</strong> eken open karanna.`;
+      banner.classList.remove("hidden");
+    } else if (!hasCamApi) {
+      banner.innerHTML = `<strong>Camera API Unavailable:</strong> Use "Open Phone Camera (Photo Scan)" or open in latest Chrome/Safari.`;
+      banner.classList.remove("hidden");
+    } else {
+      banner.classList.add("hidden");
+    }
+  }
+
+  /* ==================== PURE-JS OFFLINE 1D BARCODE DECODER ==================== */
+  // Converts horizontal grayscale scanline -> alternating [bar/space widths]
+  function extractRuns(grayRow, threshold) {
+    const runs = [];
+    let cur = grayRow[0] < threshold ? 1 : 0; // 1=bar(dark), 0=space(light)
+    let len = 1;
+    for (let i = 1; i < grayRow.length; i++) {
+      const v = grayRow[i] < threshold ? 1 : 0;
+      if (v === cur) { len++; }
+      else { runs.push({ isBar: cur === 1, len }); cur = v; len = 1; }
+    }
+    runs.push({ isBar: cur === 1, len });
+    return runs;
+  }
+
+  function decodeCode128FromRuns(runs) {
+    // Try forward & reversed
+    for (const dir of [runs, runs.slice().reverse()]) {
+      for (let i = 0; i < dir.length - 12; i++) {
+        if (!dir[i].isBar) continue;
+        // First 6 elements sum to 11 modules (Start A/B/C: 103, 104, 105)
+        const s6 = dir[i].len + dir[i+1].len + dir[i+2].len + dir[i+3].len + dir[i+4].len + dir[i+5].len;
+        if (s6 < 11) continue;
+        const mod = s6 / 11;
+        let pat = "";
+        let ok = true;
+        for (let k = 0; k < 6; k++) {
+          const w = Math.round(dir[i+k].len / mod);
+          if (w < 1 || w > 4) { ok = false; break; }
+          pat += w;
+        }
+        if (!ok) continue;
+        const startVal = CODE128_MAP[pat];
+        if (startVal !== 103 && startVal !== 104 && startVal !== 105) continue;
+
+        const vals = [startVal];
+        let pos = i + 6;
+        let valid = true;
+        let foundStop = false;
+        while (pos + 6 <= dir.length) {
+          // Check stop pattern (7 elements, sum 13)
+          if (pos + 7 <= dir.length) {
+            const s7 = dir[pos].len + dir[pos+1].len + dir[pos+2].len + dir[pos+3].len + dir[pos+4].len + dir[pos+5].len + dir[pos+6].len;
+            const m7 = s7 / 13;
+            let sp = "";
+            for (let k = 0; k < 7; k++) sp += Math.round(dir[pos+k].len / m7);
+            if (sp === "2331112") { foundStop = true; break; }
+          }
+          const cs = dir[pos].len + dir[pos+1].len + dir[pos+2].len + dir[pos+3].len + dir[pos+4].len + dir[pos+5].len;
+          const cm = cs / 11;
+          let cp = "";
+          for (let k = 0; k < 6; k++) {
+            const w = Math.round(dir[pos+k].len / cm);
+            if (w < 1 || w > 4) { cp = ""; break; }
+            cp += w;
+          }
+          if (!cp || !(cp in CODE128_MAP)) { valid = false; break; }
+          vals.push(CODE128_MAP[cp]);
+          pos += 6;
+        }
+        if (!valid || !foundStop || vals.length < 3) continue;
+
+        // Verify Mod-103 checksum
+        const check = vals[vals.length - 1];
+        let sum = vals[0];
+        for (let idx = 1; idx < vals.length - 1; idx++) sum += vals[idx] * idx;
+        if ((sum % 103) !== check) continue;
+
+        // Decode characters
+        let mode = startVal === 103 ? "A" : startVal === 104 ? "B" : "C";
+        let text = "";
+        for (let idx = 1; idx < vals.length - 1; idx++) {
+          const v = vals[idx];
+          if (mode === "C") {
+            if (v <= 99) text += String(v).padStart(2, "0");
+            else if (v === 100) mode = "B";
+            else if (v === 101) mode = "A";
+            else if (v === 102) {} // FNC1 skip
+          } else if (mode === "B") {
+            if (v <= 94) text += String.fromCharCode(32 + v);
+            else if (v === 99) mode = "C";
+            else if (v === 101) mode = "A";
+            else if (v === 102) {}
+          } else { // Mode A
+            if (v <= 63) text += String.fromCharCode(32 + v);
+            else if (v === 99) mode = "C";
+            else if (v === 100) mode = "B";
+            else if (v === 102) {}
+          }
+        }
+        if (text.length >= 2) return text;
+      }
+    }
+    return null;
+  }
+
+  function decodeCode39FromRuns(runs) {
+    for (const dir of [runs, runs.slice().reverse()]) {
+      const chars = [];
+      let i = 0;
+      while (i + 9 <= dir.length) {
+        if (!dir[i].isBar) { i++; continue; }
+        const seg = dir.slice(i, i + 9);
+        const sorted = seg.map(s => s.len).sort((a, b) => a - b);
+        const thr = (sorted[5] + sorted[6]) / 2;
+        if (sorted[6] / Math.max(0.5, sorted[5]) < 1.3) { i++; continue; }
+        const pat = seg.map(s => s.len > thr ? "w" : "n").join("");
+        const ch = CODE39_MAP[pat];
+        if (!ch) {
+          if (chars.length > 0) chars.length = 0;
+          i++;
+          continue;
+        }
+        if (ch === "*") {
+          if (chars.length >= 2) return chars.join("");
+          chars.length = 0;
+          i += 10; // skip inter-char space
+          continue;
+        }
+        chars.push(ch);
+        i += 10;
+      }
+    }
+    return null;
+  }
+
+  function decodeEAN13FromRuns(runs) {
+    for (const dir of [runs, runs.slice().reverse()]) {
+      for (let i = 0; i <= dir.length - 59; i++) {
+        if (!dir[i].isBar) continue;
+        // Start guard 1-1-1
+        const g = (dir[i].len + dir[i+1].len + dir[i+2].len) / 3;
+        if (Math.abs(dir[i].len - g) > g * 0.5 || Math.abs(dir[i+1].len - g) > g * 0.5 || Math.abs(dir[i+2].len - g) > g * 0.5) continue;
+        // Middle guard 1-1-1-1-1 at offset 27..31
+        let okMid = true;
+        for (let k = 27; k < 32; k++) {
+          if (Math.abs(dir[i+k].len - g) > g * 0.65) { okMid = false; break; }
+        }
+        if (!okMid) continue;
+        // End guard 1-1-1 at offset 56..58
+        if (Math.abs(dir[i+56].len - g) > g * 0.65 || Math.abs(dir[i+57].len - g) > g * 0.65 || Math.abs(dir[i+58].len - g) > g * 0.65) continue;
+
+        let parity = "";
+        const leftDigits = [];
+        let valid = true;
+        for (let d = 0; d < 6; d++) {
+          const o = i + 3 + d * 4;
+          const sum = dir[o].len + dir[o+1].len + dir[o+2].len + dir[o+3].len;
+          const m = sum / 7;
+          let p = "";
+          for (let k = 0; k < 4; k++) p += Math.round(dir[o+k].len / m);
+          if (p in EAN_L_MAP) { leftDigits.push(EAN_L_MAP[p]); parity += "L"; }
+          else if (p in EAN_G_MAP) { leftDigits.push(EAN_G_MAP[p]); parity += "G"; }
+          else { valid = false; break; }
+        }
+        if (!valid) continue;
+        const firstDigit = EAN_PARITY.indexOf(parity);
+        if (firstDigit < 0) continue;
+
+        const rightDigits = [];
+        for (let d = 0; d < 6; d++) {
+          const o = i + 32 + d * 4;
+          const sum = dir[o].len + dir[o+1].len + dir[o+2].len + dir[o+3].len;
+          const m = sum / 7;
+          let p = "";
+          for (let k = 0; k < 4; k++) p += Math.round(dir[o+k].len / m);
+          if (p in EAN_L_MAP) rightDigits.push(EAN_L_MAP[p]);
+          else { valid = false; break; }
+        }
+        if (!valid) continue;
+
+        const digits = [firstDigit, ...leftDigits, ...rightDigits];
+        let chk = 0;
+        for (let k = 0; k < 12; k++) chk += digits[k] * (k % 2 === 0 ? 1 : 3);
+        if (((10 - (chk % 10)) % 10) === digits[12]) return digits.join("");
+      }
+    }
+    return null;
+  }
+
+  function decodeITFFromRuns(runs) {
+    for (const dir of [runs, runs.slice().reverse()]) {
+      for (let i = 0; i < dir.length - 18; i++) {
+        if (!dir[i].isBar) continue;
+        // Start: n-n-n-n (4 elements), Stop: w-n-n (3 elements)
+        const sAvg = (dir[i].len + dir[i+1].len + dir[i+2].len + dir[i+3].len) / 4;
+        if (dir[i].len > sAvg * 1.45 || dir[i+1].len > sAvg * 1.45 || dir[i+2].len > sAvg * 1.45 || dir[i+3].len > sAvg * 1.45) continue;
+        let pos = i + 4;
+        let out = "";
+        let ok = true;
+        while (pos + 3 <= dir.length) {
+          // Stop check: wide bar, narrow space, narrow bar
+          if (pos + 3 <= dir.length && dir[pos].isBar && dir[pos].len > sAvg * 1.5 && dir[pos+1].len < sAvg * 1.45 && dir[pos+2].len < sAvg * 1.45) {
+            // Confirm quiet space follows or end
+            if (pos + 3 === dir.length || dir[pos+3].len >= sAvg * 2.5) {
+              if (out.length === 14 || (out.length >= 6 && out.length % 2 === 0)) {
+                // Validate Mod-10 check digit for ITF-14
+                if (out.length === 14) {
+                  let s = 0;
+                  for (let k = 0; k < 13; k++) s += Number(out[k]) * (k % 2 === 0 ? 3 : 1);
+                  if (((10 - (s % 10)) % 10) === Number(out[13])) return out;
+                } else {
+                  return out;
+                }
+              }
+              break;
+            }
+          }
+          if (pos + 10 > dir.length) { ok = false; break; }
+          const bars = [dir[pos].len, dir[pos+2].len, dir[pos+4].len, dir[pos+6].len, dir[pos+8].len];
+          const spaces = [dir[pos+1].len, dir[pos+3].len, dir[pos+5].len, dir[pos+7].len, dir[pos+9].len];
+          const bSort = bars.slice().sort((a,b)=>a-b);
+          const spSort = spaces.slice().sort((a,b)=>a-b);
+          if (bSort[3] / Math.max(0.5, bSort[2]) < 1.35 || spSort[3] / Math.max(0.5, spSort[2]) < 1.35) { ok = false; break; }
+          const bThr = (bSort[2] + bSort[3]) / 2;
+          const spThr = (spSort[2] + spSort[3]) / 2;
+          const bp = bars.map(v => v > bThr ? "w" : "n").join("");
+          const sp = spaces.map(v => v > spThr ? "w" : "n").join("");
+          if (!(bp in ITF_MAP) || !(sp in ITF_MAP)) { ok = false; break; }
+          out += ITF_MAP[bp] + ITF_MAP[sp];
+          pos += 10;
+        }
+        if (!ok) continue;
+      }
+    }
+    return null;
+  }
+
+  function decode1DFromCanvas(canvas, scanBands) {
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    const w = canvas.width, h = canvas.height;
+    if (w < 40 || h < 20) return null;
+    const imgData = ctx.getImageData(0, 0, w, h).data;
+    const bands = scanBands || [0.5, 0.35, 0.65, 0.25, 0.75, 0.42, 0.58];
+    const row = new Uint8Array(w);
+
+    for (const frac of bands) {
+      const y = Math.min(h - 1, Math.max(0, Math.floor(h * frac)));
+      let min = 255, max = 0, sum = 0;
+      const base = y * w * 4;
+      for (let x = 0; x < w; x++) {
+        const g = (imgData[base + x*4] * 77 + imgData[base + x*4 + 1] * 150 + imgData[base + x*4 + 2] * 29) >> 8;
+        row[x] = g;
+        if (g < min) min = g;
+        if (g > max) max = g;
+        sum += g;
+      }
+      if (max - min < 32) continue;
+      const mean = sum / w;
+      const mid = (min + max) / 2;
+      const thresholds = [mid, mean, mid * 0.85, Math.min(240, mid * 1.15)];
+      for (const thr of thresholds) {
+        const runs = extractRuns(row, thr);
+        if (runs.length < 20) continue;
+        const hit = decodeCode128FromRuns(runs)
+                 || decodeEAN13FromRuns(runs)
+                 || decodeCode39FromRuns(runs)
+                 || decodeITFFromRuns(runs);
+        if (hit) return hit;
+      }
+    }
+    return null;
+  }
+
+  /* ==================== LIVE VIDEO CAMERA ==================== */
+  async function startCamera(deviceId) {
+    stopCamera(true);
+    const msg = $("liveCamMsg");
+    msg.textContent = "Starting camera...";
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      msg.textContent = "Camera API not available here. Use 'Open Phone Camera (Photo Scan)' above.";
+      return;
+    }
+
+    const attempts = [];
+    if (deviceId) {
+      attempts.push({ video: { deviceId: { exact: deviceId }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+      attempts.push({ video: { deviceId: { exact: deviceId } }, audio: false });
+    }
+    attempts.push({ video: { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+    attempts.push({ video: { facingMode: "environment" }, audio: false });
+    attempts.push({ video: true, audio: false });
+
+    let stream = null;
+    let lastErr = null;
+    for (const constraints of attempts) {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia(constraints);
+        break;
+      } catch (err) {
+        lastErr = err;
+        if (err && (err.name === "NotAllowedError" || err.name === "PermissionDeniedError" || err.name === "SecurityError")) break;
+      }
+    }
+
+    if (!stream) {
+      const name = lastErr ? lastErr.name : "UnknownError";
+      let help = "Use 'Open Phone Camera (Photo Scan)' above.";
+      if (name === "NotAllowedError" || name === "PermissionDeniedError") {
+        help = "Camera permission blocked. Browser URL bar lock icon → Camera → Allow → Refresh.";
+      } else if (name === "SecurityError") {
+        help = "Blocked by iframe/non-HTTPS security. Host on GitHub Pages/Netlify & open in Chrome.";
+      } else if (name === "NotFoundError") {
+        help = "No camera device found on this device.";
+      } else if (name === "NotReadableError" || name === "TrackStartError") {
+        help = "Camera is in use by another app. Close other apps and try again.";
+      }
+      msg.textContent = `Camera failed (${name}): ${help}`;
+      toast("Camera open karanna bari una — Photo Scan use karanna");
+      return;
+    }
+
+    activeStream = stream;
+    const video = $("videoEl");
+    video.srcObject = stream;
+    video.classList.remove("hidden");
+    $("scanOverlay").classList.remove("hidden");
+    $("camPlaceholder").classList.add("hidden");
+    $("btnStartCam").classList.add("hidden");
+    $("btnStopCam").classList.remove("hidden");
+    $("camControls").classList.remove("hidden");
+
+    try { await video.play(); } catch (e) {}
+
+    // Populate camera switcher
+    try {
+      const devs = await navigator.mediaDevices.enumerateDevices();
+      const vids = devs.filter(d => d.kind === "videoinput");
+      const sel = $("camSelect");
+      const curId = stream.getVideoTracks()[0]?.getSettings()?.deviceId || "";
+      sel.innerHTML = vids.map((d, idx) =>
+        `<option value="${escHtml(d.deviceId)}" ${d.deviceId === curId ? "selected" : ""}>${escHtml(d.label || ("Camera " + (idx + 1)))}</option>`
+      ).join("");
+    } catch (e) {}
+
+    // Torch & Zoom capabilities
+    torchOn = false;
+    const track = stream.getVideoTracks()[0];
+    const caps = (track && track.getCapabilities) ? track.getCapabilities() : {};
+    if (caps.torch) {
+      $("btnTorch").classList.remove("hidden");
+      $("btnTorch").textContent = "Flash: OFF";
+    } else {
+      $("btnTorch").classList.add("hidden");
+    }
+    if (caps.zoom) {
+      $("zoomWrap").classList.remove("hidden");
+      const zr = $("zoomRange");
+      zr.min = caps.zoom.min || 1;
+      zr.max = Math.min(5, caps.zoom.max || 3);
+      zr.step = caps.zoom.step || 0.1;
+      zr.value = track.getSettings().zoom || 1;
+    } else {
+      $("zoomWrap").classList.add("hidden");
+    }
+
+    msg.textContent = barcodeDetector
+      ? "Live camera active (Native BarcodeDetector — QR & 1D barcodes ready)."
+      : "Live camera active (Offline JS 1D decoder — align Code128 / Code39 / EAN-13 / ITF-14 horizontally).";
+
+    startScanLoop();
+  }
+
+  function stopCamera(silent) {
+    if (scanLoopTimer) { clearInterval(scanLoopTimer); scanLoopTimer = null; }
+    if (activeStream) {
+      activeStream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
+      activeStream = null;
+    }
+    const video = $("videoEl");
+    video.srcObject = null;
+    video.classList.add("hidden");
+    $("scanOverlay").classList.add("hidden");
+    $("camPlaceholder").classList.remove("hidden");
+    $("btnStartCam").classList.remove("hidden");
+    $("btnStopCam").classList.add("hidden");
+    $("camControls").classList.add("hidden");
+    if (!silent) $("liveCamMsg").textContent = "Camera stopped.";
+  }
+
+  function startScanLoop() {
+    if (scanLoopTimer) clearInterval(scanLoopTimer);
+    let busy = false;
+    scanLoopTimer = setInterval(async () => {
+      if (busy || !activeStream) return;
+      const video = $("videoEl");
+      if (!video || video.readyState < 2 || !video.videoWidth) return;
+      busy = true;
+      try {
+        let code = null;
+        if (barcodeDetector) {
+          const hits = await barcodeDetector.detect(video);
+          if (hits && hits.length > 0 && hits[0].rawValue) code = hits[0].rawValue;
+        }
+        if (!code) {
+          const wc = $("workCanvas");
+          const scale = Math.min(1, 960 / video.videoWidth);
+          wc.width = Math.floor(video.videoWidth * scale);
+          wc.height = Math.floor(video.videoHeight * scale);
+          const ctx = wc.getContext("2d", { willReadFrequently: true });
+          ctx.drawImage(video, 0, 0, wc.width, wc.height);
+          code = decode1DFromCanvas(wc, [0.5, 0.42, 0.58, 0.35, 0.65]);
+        }
+        if (code) {
+          const now = Date.now();
+          if (code !== lastScanText || now - lastScanTime > 2200) {
+            lastScanText = code;
+            lastScanTime = now;
+            const fl = $("scanFlash");
+            fl.classList.add("show");
+            setTimeout(() => fl.classList.remove("show"), 260);
+            onCodeDetected(code, "Live Camera");
+          }
+        }
+      } catch (e) {}
+      busy = false;
+    }, 240);
+  }
+
+  /* ==================== MULTI-PASS PHOTO DECODER ==================== */
+  async function handlePhotoFile(file) {
+    if (!file) return;
+    const statusEl = $("photoStatus");
+    statusEl.classList.remove("hidden");
+    const url = URL.createObjectURL(file);
+    statusEl.innerHTML = `<div class="photo-preview-row"><img src="${url}" alt="preview"><div><strong>Scanning photo...</strong><br><span class="sub">Running multi-pass rotation &amp; contrast decoder</span></div></div>`;
+
+    const img = new Image();
+    img.onload = async () => {
+      try {
+        const result = await decodeImageMultiPass(img);
+        if (result) {
+          statusEl.innerHTML = `<div class="photo-preview-row" style="border-color:#16a34a; background:#f0fdf4;"><img src="${url}" alt="preview"><div><strong style="color:#15803d;">Detected: ${escHtml(result.text)}</strong><br><span class="sub">Engine: ${escHtml(result.engine)}</span></div></div>`;
+          onCodeDetected(result.text, "Photo Scan");
+        } else {
+          statusEl.innerHTML = `<div class="photo-preview-row" style="border-color:#d97706; background:#fffbeb;"><img src="${url}" alt="preview"><div><strong style="color:#b45309;">Code detect wela naha</strong><br><span class="sub">Barcode eka kittuwa kelin (horizontal), glare adu clear photo ekak ganna. Type manually if needed.</span></div></div>`;
+          beep(false);
+        }
+      } catch (err) {
+        statusEl.innerHTML = `<div class="warn-strip">Photo scan failed: ${escHtml(err.message || err)}</div>`;
+      } finally {
+        setTimeout(() => URL.revokeObjectURL(url), 15000);
+      }
+    };
+    img.onerror = () => {
+      statusEl.innerHTML = `<div class="warn-strip">Could not read selected image file.</div>`;
+    };
+    img.src = url;
+  }
+
+  async function decodeImageMultiPass(img) {
+    const angles = [0, 90, 270, 180];
+    const maxSizes = [Math.max(img.naturalWidth, img.naturalHeight), 1280];
+    const uniqueSizes = Array.from(new Set(maxSizes.filter(s => s > 0))).slice(0, 2);
+
+    const wc = $("workCanvas");
+    const ctx = wc.getContext("2d", { willReadFrequently: true });
+
+    // Pass 1: Native BarcodeDetector across rotations
+    if (barcodeDetector) {
+      for (const maxS of uniqueSizes) {
+        const sc = Math.min(1, maxS / Math.max(img.naturalWidth, img.naturalHeight));
+        const dw = Math.max(1, Math.round(img.naturalWidth * sc));
+        const dh = Math.max(1, Math.round(img.naturalHeight * sc));
+        for (const ang of angles) {
+          const rot90 = (ang === 90 || ang === 270);
+          wc.width = rot90 ? dh : dw;
+          wc.height = rot90 ? dw : dh;
+          ctx.save();
+          ctx.translate(wc.width / 2, wc.height / 2);
+          ctx.rotate(ang * Math.PI / 180);
+          ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
+          ctx.restore();
+          try {
+            const hits = await barcodeDetector.detect(wc);
+            if (hits && hits.length > 0 && hits[0].rawValue) {
+              return { text: hits[0].rawValue, engine: `Native (${hits[0].format || "auto"}, ${ang}°)` };
+            }
+          } catch (e) {}
+        }
+      }
+    }
+
+    // Pass 2: Pure-JS 1D Decoder across rotations + scan bands + contrast boost
+    const bands = [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8, 0.45, 0.55];
+    for (const ang of angles) {
+      const sc = Math.min(1, 1400 / Math.max(img.naturalWidth, img.naturalHeight));
+      const dw = Math.max(1, Math.round(img.naturalWidth * sc));
+      const dh = Math.max(1, Math.round(img.naturalHeight * sc));
+      const rot90 = (ang === 90 || ang === 270);
+      wc.width = rot90 ? dh : dw;
+      wc.height = rot90 ? dw : dh;
+      ctx.save();
+      ctx.filter = "contrast(1.35) grayscale(1)";
+      ctx.translate(wc.width / 2, wc.height / 2);
+      ctx.rotate(ang * Math.PI / 180);
+      ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
+      ctx.restore();
+      ctx.filter = "none";
+      const hit = decode1DFromCanvas(wc, bands);
+      if (hit) return { text: hit, engine: `Offline JS 1D (${ang}°)` };
+    }
+    return null;
+  }
+
+  /* ==================== CARTON EVALUATION WORKFLOW ==================== */
+  function onCodeDetected(rawText, sourceLabel) {
+    const parsed = parsePayload(rawText);
+    if (!parsed.cartonNo) return;
+
+    // Auto-fill Style / PO if empty
+    let autoMsg = "";
+    if (parsed.style && !state.style) { state.style = parsed.style; $("inpStyle").value = parsed.style; autoMsg += " Style auto-filled."; }
+    if (parsed.po && !state.po) { state.po = parsed.po; $("inpPO").value = parsed.po; autoMsg += " PO auto-filled."; }
+
+    editingId = null;
+    selectedDefects.clear();
+    $("evalCartonNo").value = parsed.cartonNo;
+    $("evalRaw").value = parsed.raw;
+    $("evalRemark").value = "";
+    renderDefectChips();
+
+    const dup = state.cartons.find(c => c.cartonNo.toLowerCase() === parsed.cartonNo.toLowerCase());
+    if (dup) {
+      $("dupWarn").innerHTML = `<strong>Duplicate Carton:</strong> "${escHtml(parsed.cartonNo)}" is already recorded as <strong>${dup.status}</strong>. Marking OK/NOT OK again will update the existing entry.`;
+      $("dupWarn").classList.remove("hidden");
+      editingId = dup.id;
+      $("evalRemark").value = dup.remark || "";
+      beep(false);
+    } else {
+      $("dupWarn").classList.add("hidden");
+      beep(true);
+    }
+
+    $("evalCard").classList.add("active");
+    $("evalBody").classList.remove("hidden");
+    $("btnCancelEval").classList.remove("hidden");
+    $("evalTitle").textContent = `${dup ? "Editing" : "Inspecting"} Carton (${sourceLabel})`;
+    toast(`Loaded: ${parsed.cartonNo}${autoMsg}`);
+    $("evalCard").scrollIntoView({ behavior: "smooth", block: "center" });
+    saveState();
+  }
+
+  function renderDefectChips() {
+    $("defectChips").innerHTML = DEFECT_CHIPS.map(ch =>
+      `<button type="button" class="chip ${selectedDefects.has(ch) ? "selected" : ""}" data-def="${escHtml(ch)}">${escHtml(ch)}</button>`
+    ).join("");
+  }
+
+  function saveEvaluation(status) {
+    const cNo = $("evalCartonNo").value.trim();
+    if (!cNo) { toast("Enter a Carton No. first"); return; }
+    const raw = $("evalRaw").value.trim() || cNo;
+    const customRem = $("evalRemark").value.trim();
+    const remParts = Array.from(selectedDefects).filter(p => !customRem || !customRem.toLowerCase().includes(p.toLowerCase()));
+    if (customRem) remParts.push(customRem);
+    const remark = remParts.join(", ");
+
+    if (editingId) {
+      const idx = state.cartons.findIndex(c => c.id === editingId);
+      if (idx >= 0) {
+        state.cartons[idx] = { ...state.cartons[idx], cartonNo: cNo, raw, status, remark, ts: new Date().toISOString() };
+      }
+      toast(`Updated ${cNo} → ${status}`);
+    } else {
+      state.cartons.push({
+        id: "c_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+        cartonNo: cNo, raw, status, remark, ts: new Date().toISOString()
+      });
+      toast(`Saved ${cNo} → ${status}`);
+    }
+
+    beep(status === "OK");
+    closeEval();
+    saveState();
+    renderAll();
+  }
+
+  function closeEval() {
+    editingId = null;
+    selectedDefects.clear();
+    $("evalCard").classList.remove("active");
+    $("evalBody").classList.add("hidden");
+    $("btnCancelEval").classList.add("hidden");
+    $("dupWarn").classList.add("hidden");
+    $("evalTitle").textContent = "Ready — Scan or enter a carton to inspect";
+    $("manualInput").value = "";
+  }
+
+  /* ==================== DIGITAL SIGNATURE PADS ==================== */
+  function setupSigPad(canvasId, stateKey) {
+    const canvas = $(canvasId);
+    const ctx = canvas.getContext("2d");
+    let drawing = false;
+
+    function pos(e) {
+      const r = canvas.getBoundingClientRect();
+      const pt = e.touches ? e.touches[0] : e;
+      return {
+        x: (pt.clientX - r.left) * (canvas.width / r.width),
+        y: (pt.clientY - r.top) * (canvas.height / r.height)
+      };
+    }
+    function start(e) {
+      e.preventDefault();
+      drawing = true;
+      const p = pos(e);
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineWidth = 2.4;
+      ctx.lineCap = "round";
+      ctx.strokeStyle = "#0f172a";
+    }
+    function move(e) {
+      if (!drawing) return;
+      e.preventDefault();
+      const p = pos(e);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+    }
+    function end() {
+      if (!drawing) return;
+      drawing = false;
+      state[stateKey] = canvas.toDataURL("image/png");
+      saveState();
+      renderReport();
+    }
+    canvas.addEventListener("mousedown", start);
+    canvas.addEventListener("mousemove", move);
+    window.addEventListener("mouseup", end);
+    canvas.addEventListener("touchstart", start, { passive: false });
+    canvas.addEventListener("touchmove", move, { passive: false });
+    window.addEventListener("touchend", end);
+
+    restoreSigPad(canvasId, stateKey);
+  }
+
+  function restoreSigPad(canvasId, stateKey) {
+    const canvas = $(canvasId);
+    const ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (state[stateKey]) {
+      const im = new Image();
+      im.onload = () => { ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.drawImage(im, 0, 0, canvas.width, canvas.height); };
+      im.src = state[stateKey];
+    }
+  }
+
+  function clearSig(canvasId, stateKey) {
+    const c = $(canvasId);
+    c.getContext("2d").clearRect(0, 0, c.width, c.height);
+    state[stateKey] = "";
+    saveState();
+    renderReport();
+  }
+
+  /* ==================== RENDERING ==================== */
+  function renderHeaderUI() {
+    const res = computeResult();
+    $("topPlantPill").textContent = getPlantBadge();
+    const pill = $("topStatusPill");
+    const targetTxt = res.sp.sampleSize > 0 ? res.sp.sampleSize : "—";
+    pill.textContent = `${res.total}/${targetTxt} • ${res.status}`;
+    pill.className = "pill-status " + res.cls;
+
+    $("sampleSizeDisplay").textContent = res.sp.sampleSize > 0 ? `${res.sp.sampleSize} Cartons` : "—";
+    $("sampleRuleBadge").textContent = res.sp.label;
+
+    $("modeS3").classList.toggle("active", state.samplingMode === "S3");
+    $("modeLegacy").classList.toggle("active", state.samplingMode === "LEGACY");
+    $("planNoteBox").classList.toggle("hidden", state.samplingMode !== "S3");
+    $("legacyWarnBox").classList.toggle("hidden", state.samplingMode !== "LEGACY");
+
+    $("progLabel").textContent = `Cartons Scanned: ${res.total} / ${targetTxt}`;
+    $("progCounts").textContent = `OK: ${res.okCount} • NOT OK: ${res.failCount}`;
+    const pct = res.sp.sampleSize > 0 ? Math.min(100, Math.round((res.total / res.sp.sampleSize) * 100)) : 0;
+    const fill = $("progFill");
+    fill.style.width = pct + "%";
+    fill.className = "progress-fill " + (res.cls === "fail" ? "fail" : res.cls === "pass" ? "pass" : "");
+
+    $("sigFactoryPlantLbl").textContent = getPlantFull();
+    $("sigAuditorNameLbl").textContent = state.auditor || "Auditor Name not set";
+    $("btnMute").textContent = "Sound: " + (state.muted ? "OFF" : "ON");
+  }
+
+  function renderCartonList() {
+    $("listCount").textContent = state.cartons.length;
+    const el = $("cartonList");
+    if (state.cartons.length === 0) {
+      el.innerHTML = `<div class="sub" style="padding:10px; text-align:center;">No cartons scanned yet.</div>`;
+      return;
+    }
+    el.innerHTML = state.cartons.map((c, idx) => {
+      const cls = c.status === "OK" ? "ok" : "fail";
+      const tm = c.ts ? new Date(c.ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
+      return `
+        <div class="c-item ${cls}">
+          <div style="flex:1; min-width:0;">
+            <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+              <span class="c-num">#${idx + 1} • ${escHtml(c.cartonNo)}</span>
+              <span class="c-badge ${cls}">${escHtml(c.status)}</span>
+              <span class="sub">${escHtml(tm)}</span>
+            </div>
+            ${c.remark ? `<div style="font-size:12.5px; color:#334155; margin-top:3px;"><strong>Remark:</strong> ${escHtml(c.remark)}</div>` : ""}
+            ${c.raw && c.raw !== c.cartonNo ? `<div class="c-meta">Raw: ${escHtml(c.raw)}</div>` : ""}
+          </div>
+          <div style="display:flex; gap:5px; flex-shrink:0;">
+            <button type="button" class="btn btn-light btn-sm" data-edit="${escHtml(c.id)}">Edit</button>
+            <button type="button" class="btn btn-fail btn-sm" data-del="${escHtml(c.id)}">&times;</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function buildDualRowsHtml(slice, startIdx, rowsPerCol) {
+    let left = "", right = "";
+    for (let i = 0; i < rowsPerCol; i++) {
+      const lc = slice[i];
+      const rc = slice[i + rowsPerCol];
+      left += `<tr>
+        <td style="width:36%; text-align:center; height:21px;">${lc ? escHtml(lc.cartonNo) : `<span style="color:#94a3b8;font-size:9px;">${startIdx + i + 1}</span>`}</td>
+        <td style="width:24%;" class="${lc ? (lc.status === "OK" ? "res-cell-ok" : "res-cell-fail") : ""}">${lc ? escHtml(lc.status) : ""}</td>
+        <td style="width:40%; font-size:10px;">${lc ? escHtml(lc.remark) : ""}</td>
+      </tr>`;
+      right += `<tr>
+        <td style="width:36%; text-align:center; height:21px;">${rc ? escHtml(rc.cartonNo) : `<span style="color:#94a3b8;font-size:9px;">${startIdx + i + rowsPerCol + 1}</span>`}</td>
+        <td style="width:24%;" class="${rc ? (rc.status === "OK" ? "res-cell-ok" : "res-cell-fail") : ""}">${rc ? escHtml(rc.status) : ""}</td>
+        <td style="width:40%; font-size:10px;">${rc ? escHtml(rc.remark) : ""}</td>
+      </tr>`;
+    }
+    const hdr = `<thead><tr><th>CARTON NO.</th><th>OK / NOT OK</th><th>REMARKS</th></tr></thead>`;
+    return `
+      <div class="rep-dual">
+        <table class="rtbl">${hdr}<tbody>${left}</tbody></table>
+        <table class="rtbl">${hdr}<tbody>${right}</tbody></table>
+      </div>
+    `;
+  }
+
+  function buildSamplingTableHtml(sp) {
+    if (state.samplingMode === "S3") {
+      return `
+        <table class="rtbl">
+          <thead>
+            <tr><th colspan="4">Carton Sampling Plan — Level S-3 Modified (Oct 2026)</th></tr>
+            <tr><th>Lot / Batch Size</th><th>Sample Size</th><th>Ac (1.0)</th><th>Re (1.0)</th></tr>
+          </thead>
+          <tbody>
+            ${S3_MOD_TABLE.map((r, i) => `
+              <tr class="${sp.rowIndex === i ? "lot-active" : ""}">
+                <td style="text-align:center;">${r.label}</td>
+                <td style="text-align:center; font-weight:700;">${r.sample}</td>
+                <td style="text-align:center;">${r.ac}</td>
+                <td style="text-align:center;">${r.re}</td>
+              </tr>
+            `).join("")}
+            <tr><td colspan="4" style="font-size:9.5px; color:#334155;">*If sample size equals or exceeds lot size, inspect 100% of cartons.</td></tr>
+          </tbody>
+        </table>
+      `;
+    } else {
+      // Two-column compact legacy Excel table
+      const left = LEGACY_TABLE.slice(0, 7);
+      const right = LEGACY_TABLE.slice(7);
+      let rows = "";
+      for (let i = 0; i < 7; i++) {
+        const l = left[i], r = right[i];
+        rows += `<tr>
+          <td class="${sp.rowIndex === i ? "lot-active" : ""}" style="${sp.rowIndex===i?"background:#fef08a;font-weight:800;":""}">${l ? l.label : ""}</td>
+          <td style="text-align:center; ${sp.rowIndex===i?"background:#fef08a;font-weight:800;":""}">${l ? l.sample : ""}</td>
+          <td style="${sp.rowIndex===i+7?"background:#fef08a;font-weight:800;":""}">${r ? r.label : ""}</td>
+          <td style="text-align:center; ${sp.rowIndex===i+7?"background:#fef08a;font-weight:800;":""}">${r ? r.sample : ""}</td>
+        </tr>`;
+      }
+      return `
+        <table class="rtbl">
+          <thead>
+            <tr><th colspan="4">Legacy Draft Table (Comparison Only)</th></tr>
+            <tr><th>Lot Size</th><th>Sample</th><th>Lot Size</th><th>Sample</th></tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+  }
+
+  function renderReport() {
+    const { sp, okCount, failCount, total, status, cls } = computeResult();
+    const plantFull = getPlantFull();
+    const slotsPerPage = 36;
+    const totalPages = Math.max(1, Math.ceil(total / slotsPerPage));
+
+    const sigFactoryImg = state.sigFactory ? `<img src="${state.sigFactory}" alt="Factory signature" style="max-height:58px; max-width:100%; display:block; margin-bottom:2px;">` : `<div style="height:50px;"></div>`;
+    const sigAuditorImg = state.sigAuditor ? `<img src="${state.sigAuditor}" alt="Auditor signature" style="max-height:58px; max-width:100%; display:block; margin-bottom:2px;">` : `<div style="height:50px;"></div>`;
+
+    let pagesHtml = "";
+    for (let p = 0; p < totalPages; p++) {
+      const slice = state.cartons.slice(p * slotsPerPage, (p + 1) * slotsPerPage);
+      const isFirst = p === 0;
+      const isLast = p === totalPages - 1;
+
+      pagesHtml += `<div class="a4-sheet">`;
+      if (isFirst) {
+        pagesHtml += `
+          <div class="rep-brands">
+            <span class="rep-pvh-box">PVH</span>
+            <span class="rep-ck">Calvin Klein</span>
+            <span class="rep-th">TOMMY HILFIGER</span>
+          </div>
+          <div class="rep-title">Carton Accuracy Inspection Report</div>
+          <div class="rep-top-grid">
+            <table class="rtbl">
+              <tr><td class="lbl">Factory / Plant :</td><td>${escHtml(plantFull)}</td></tr>
+              <tr><td class="lbl">Date :</td><td>${escHtml(state.date || "")}</td></tr>
+              <tr><td class="lbl">Brand :</td><td>${escHtml(state.brand || "")}</td></tr>
+              <tr><td class="lbl">Style :</td><td>${escHtml(state.style || "")}</td></tr>
+              <tr><td class="lbl">P.O. # :</td><td>${escHtml(state.po || "")}</td></tr>
+              <tr><td class="lbl">Order Qty :</td><td>${escHtml(state.orderQty || "")}</td></tr>
+              <tr><td class="lbl">Ship Qty :</td><td>${escHtml(state.shipQty || "")}</td></tr>
+              <tr><td class="lbl">Ship Date :</td><td>${escHtml(state.shipDate || "")}</td></tr>
+              <tr><td class="lbl">Total No. of Cartons :</td><td><strong>${escHtml(state.totalCartons || "")}</strong></td></tr>
+              <tr><td class="lbl">No. of Cartons Pulled :</td><td><strong>${sp.sampleSize > 0 ? sp.sampleSize : ""}</strong></td></tr>
+            </table>
+            <div>${buildSamplingTableHtml(sp)}</div>
+          </div>
+        `;
+      } else {
+        pagesHtml += `
+          <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #000; padding-bottom:6px; margin-bottom:10px; font-size:11px;">
+            <div><strong>Carton Accuracy Inspection Report (Continuation)</strong><br>${escHtml(plantFull)}</div>
+            <div style="text-align:right;">PO: <strong>${escHtml(state.po || "-")}</strong> | Style: <strong>${escHtml(state.style || "-")}</strong><br>Date: ${escHtml(state.date || "-")} | Page ${p + 1} of ${totalPages}</div>
+          </div>
+        `;
       }
 
-      canvas.addEventListener('pointerdown', (e) => {
-        e.preventDefault();
-        canvas.setPointerCapture(e.pointerId);
-        drawing = true;
-        const p = getPos(e);
-        ctx.beginPath();
-        ctx.moveTo(p.x, p.y);
-      });
-      canvas.addEventListener('pointermove', (e) => {
-        if (!drawing) return;
-        e.preventDefault();
-        const p = getPos(e);
-        ctx.lineTo(p.x, p.y);
-        ctx.stroke();
-      });
-      const finish = () => {
-        if (!drawing) return;
-        drawing = false;
-        state.sigs[key] = canvas.toDataURL('image/png');
-        saveState();
-      };
-      canvas.addEventListener('pointerup', finish);
-      canvas.addEventListener('pointercancel', finish);
+      pagesHtml += buildDualRowsHtml(slice, p * slotsPerPage, 18);
 
-      sigPads[key] = { canvas, ctx, resizeAndRestore };
-      resizeAndRestore();
+      if (isLast) {
+        pagesHtml += `
+          <div class="rep-result-bar">
+            <div class="rep-result-lbl">Carton Accuracy Inspection Result</div>
+            <div class="rep-result-val ${cls}">${status}</div>
+            <div class="rep-result-meta">Inspected: ${total} / ${sp.sampleSize || "-"} &nbsp;|&nbsp; OK: ${okCount} &nbsp;|&nbsp; NOT OK: ${failCount} &nbsp;|&nbsp; AQL 1.0 (Ac ${sp.ac} / Re ${sp.re})</div>
+          </div>
+          <div class="rep-remarks-box">
+            <strong style="font-size:11px;">REMARKS:</strong>
+            <div style="margin-top:3px; white-space:pre-wrap; font-size:11px;">${escHtml(state.remarks || "")}</div>
+          </div>
+          <div class="rep-sig-grid">
+            <div class="sig-wrap">
+              ${sigFactoryImg}
+              <div class="sig-line"><span>SIGNATURE : - FACTORY</span><span class="sig-sub">${escHtml(state.factoryRep || "")}</span></div>
+              <div class="sig-sub">${escHtml(plantFull)}</div>
+            </div>
+            <div class="sig-wrap">
+              ${sigAuditorImg}
+              <div class="sig-line"><span>AUDITOR</span><span class="sig-sub">${escHtml(state.auditor || "")}</span></div>
+              <div class="sig-sub">Date: ${escHtml(state.date || "")}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      pagesHtml += `<div style="text-align:right; font-size:9.5px; color:#475569; margin-top:8px;">Page ${p + 1} of ${totalPages} • ${escHtml(getPlantBadge())}</div></div>`;
+    }
+    $("reportPages").innerHTML = pagesHtml;
+  }
+
+  function renderDrafts() {
+    const drafts = getDrafts();
+    const el = $("draftList");
+    if (!drafts.length) { el.innerHTML = `<div class="sub" style="margin-top:8px;">No saved drafts yet.</div>`; return; }
+    el.innerHTML = drafts.map((d, i) => `
+      <div class="draft-item">
+        <div>
+          <strong>${escHtml(d.label)}</strong><br>
+          <span class="sub">${escHtml(d.savedAt)} • ${d.data.cartons.length} cartons</span>
+        </div>
+        <div style="display:flex; gap:5px;">
+          <button type="button" class="btn btn-dark btn-sm" data-dload="${i}">Load</button>
+          <button type="button" class="btn btn-fail btn-sm" data-ddel="${i}">&times;</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function syncFormInputsFromState() {
+    $("plantSelect").value = state.plantSelect in PLANTS || state.plantSelect === "__CUSTOM__" ? state.plantSelect : "__CUSTOM__";
+    $("plantCustom").value = state.plantCustom || "";
+    $("plantCustomWrap").classList.toggle("hidden", $("plantSelect").value !== "__CUSTOM__");
+    $("inpDate").value = state.date || "";
+    $("inpBrand").value = state.brand || "PVH / CK / TH";
+    $("inpStyle").value = state.style || "";
+    $("inpPO").value = state.po || "";
+    $("inpOrderQty").value = state.orderQty || "";
+    $("inpShipQty").value = state.shipQty || "";
+    $("inpShipDate").value = state.shipDate || "";
+    $("inpTotalCartons").value = state.totalCartons || "";
+    $("inpAuditor").value = state.auditor || "";
+    $("inpFactoryRep").value = state.factoryRep || "";
+    $("inpRemarks").value = state.remarks || "";
+    $("inpSheetsUrl").value = state.sheetsUrl || "";
+  }
+
+  function renderAll() {
+    renderHeaderUI();
+    renderCartonList();
+    renderReport();
+  }
+
+  /* ==================== OFFLINE EXPORT HELPERS ==================== */
+  function fileSlug() {
+    const code = getPlantCode();
+    const po = (state.po || "NOPO").replace(/[^a-zA-Z0-9_-]/g, "");
+    const dt = (state.date || todayISO()).replace(/[^0-9-]/g, "");
+    return `Carton_Accuracy_${code}_${po}_${dt}`;
+  }
+
+  function triggerDownload(blob, filename) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+
+  function exportCSV() {
+    const { sp, okCount, failCount, status } = computeResult();
+    const rows = [
+      ["Carton Accuracy Inspection Report"],
+      ["Plant / Factory", getPlantFull()],
+      ["Date", state.date],
+      ["Brand", state.brand],
+      ["Style", state.style],
+      ["P.O. #", state.po],
+      ["Order Qty", state.orderQty],
+      ["Ship Qty", state.shipQty],
+      ["Ship Date", state.shipDate],
+      ["Total Cartons", state.totalCartons],
+      ["Cartons Pulled", sp.sampleSize],
+      ["Sampling Mode", state.samplingMode === "S3" ? "Oct 2026 Level S-3 Modified (AQL 1.0)" : "Legacy Draft Table"],
+      ["Auditor", state.auditor],
+      ["Factory Rep", state.factoryRep],
+      ["Result", status, "OK", okCount, "NOT OK", failCount],
+      ["Overall Remarks", state.remarks],
+      [],
+      ["#", "Carton No.", "OK / NOT OK", "Remarks", "Raw Scan", "Timestamp"]
+    ];
+    state.cartons.forEach((c, i) => {
+      rows.push([i + 1, c.cartonNo, c.status, c.remark || "", c.raw || "", c.ts || ""]);
+    });
+    const csv = "\uFEFF" + rows.map(r => r.map(v => `"${String(v == null ? "" : v).replace(/"/g, '""')}"`).join(",")).join("\r\n");
+    triggerDownload(new Blob([csv], { type: "text/csv;charset=utf-8" }), fileSlug() + ".csv");
+    toast("CSV downloaded!");
+  }
+
+  // True Pure-JS Offline .XLSX Generator (Uncompressed ZIP method 0 + valid OOXML)
+  const CRC_TABLE = (() => {
+    const t = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) {
+      let c = n;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      t[n] = c >>> 0;
+    }
+    return t;
+  })();
+  function crc32(bytes) {
+    let c = 0xFFFFFFFF;
+    for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+  function u16(arr, val) { arr.push(val & 0xFF, (val >>> 8) & 0xFF); }
+  function u32(arr, val) { arr.push(val & 0xFF, (val >>> 8) & 0xFF, (val >>> 16) & 0xFF, (val >>> 24) & 0xFF); }
+  function buildZipBlob(files) {
+    const enc = new TextEncoder();
+    const parts = [];
+    const cd = [];
+    let offset = 0;
+    for (const f of files) {
+      const nameB = enc.encode(f.name);
+      const dataB = enc.encode(f.content);
+      const crc = crc32(dataB);
+      const lh = [];
+      u32(lh, 0x04034b50); u16(lh, 20); u16(lh, 0); u16(lh, 0); u16(lh, 0); u16(lh, 0);
+      u32(lh, crc); u32(lh, dataB.length); u32(lh, dataB.length);
+      u16(lh, nameB.length); u16(lh, 0);
+      parts.push(new Uint8Array(lh), nameB, dataB);
+
+      const ch = [];
+      u32(ch, 0x02014b50); u16(ch, 20); u16(ch, 20); u16(ch, 0); u16(ch, 0); u16(ch, 0); u16(ch, 0);
+      u32(ch, crc); u32(ch, dataB.length); u32(ch, dataB.length);
+      u16(ch, nameB.length); u16(ch, 0); u16(ch, 0); u16(ch, 0); u16(ch, 0); u32(ch, 0);
+      u32(ch, offset);
+      cd.push(new Uint8Array(ch), nameB);
+
+      offset += lh.length + nameB.length + dataB.length;
+    }
+    let cdSize = 0;
+    cd.forEach(a => { cdSize += a.length; });
+    const eocd = [];
+    u32(eocd, 0x06054b50); u16(eocd, 0); u16(eocd, 0);
+    u16(eocd, files.length); u16(eocd, files.length);
+    u32(eocd, cdSize); u32(eocd, offset); u16(eocd, 0);
+    return new Blob([...parts, ...cd, new Uint8Array(eocd)], {
+      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    });
+  }
+  function xEsc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, m => (
+      {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"}[m]
+    ));
+  }
+  function cellXml(ref, val, styleIdx, isFormula) {
+    const s = styleIdx != null ? ` s="${styleIdx}"` : "";
+    if (isFormula) return `<c r="${ref}"${s}><f>${xEsc(val)}</f></c>`;
+    if (typeof val === "number" && isFinite(val)) return `<c r="${ref}"${s}><v>${val}</v></c>`;
+    return `<c r="${ref}"${s} t="inlineStr"><is><t xml:space="preserve">${xEsc(val)}</t></is></c>`;
+  }
+
+  function exportXLSX() {
+    const { sp } = computeResult();
+    const plantFull = getPlantFull();
+    // Style indices:
+    // 0: normal, 1: title (dark navy bold white 14pt), 2: header (slate bold white bordered),
+    // 3: label (light gray bold bordered), 4: data bordered, 5: ok green bold bordered,
+    // 6: fail red bold bordered, 7: center bordered, 8: sub-section bold
+    const rowsXml = [];
+    const merges = ["A1:F1", "A14:F14"];
+
+    rowsXml.push(`<row r="1" ht="28" customHeight="1">${cellXml("A1","CARTON ACCURACY INSPECTION REPORT",1)}${cellXml("B1","",1)}${cellXml("C1","",1)}${cellXml("D1","",1)}${cellXml("E1","",1)}${cellXml("F1","",1)}</row>`);
+    const meta = [
+      ["Factory / Plant :", plantFull, "Date :", state.date || ""],
+      ["Brand :", state.brand || "", "Style :", state.style || ""],
+      ["P.O. # :", state.po || "", "Ship Date :", state.shipDate || ""],
+      ["Order Qty :", state.orderQty ? Number(state.orderQty) : "", "Ship Qty :", state.shipQty ? Number(state.shipQty) : ""],
+      ["Total No. of Cartons :", state.totalCartons ? Number(state.totalCartons) : "", "No. of Cartons Pulled :", sp.sampleSize || 0],
+      ["Sampling Plan :", state.samplingMode === "S3" ? "Oct 2026 Level S-3 Mod (AQL 1.0)" : "Legacy Draft Table", "Auditor :", state.auditor || ""],
+      ["Factory Rep :", state.factoryRep || "", "Overall Result :", ""]
+    ];
+    meta.forEach((m, i) => {
+      const r = 3 + i;
+      const isResRow = (i === 6);
+      const lastDataRow = Math.max(16, 15 + state.cartons.length);
+      rowsXml.push(`<row r="${r}" ht="20" customHeight="1">` +
+        cellXml(`A${r}`, m[0], 3) +
+        cellXml(`B${r}`, m[1], 4) +
+        cellXml(`C${r}`, m[2], 3) +
+        (isResRow
+          ? cellXml(`D${r}`, `IF(COUNTIF(C16:C${lastDataRow},"NOT OK")>=1,"FAIL",IF(AND(D7>0,COUNTA(B16:B${lastDataRow})>=D7),"PASS","IN PROGRESS"))`, 8, true)
+          : cellXml(`D${r}`, m[3], 4)) +
+        cellXml(`E${r}`, "", 4) +
+        cellXml(`F${r}`, "", 4) +
+      `</row>`);
+      merges.push(`D${r}:F${r}`);
+    });
+
+    const lastDataRow = Math.max(16, 15 + state.cartons.length);
+    rowsXml.push(`<row r="11" ht="20" customHeight="1">` +
+      cellXml("A11", "Inspected Count :", 3) +
+      cellXml("B11", `COUNTA(B16:B${lastDataRow})`, 7, true) +
+      cellXml("C11", "OK Count :", 3) +
+      cellXml("D11", `COUNTIF(C16:C${lastDataRow},"OK")`, 5, true) +
+      cellXml("E11", "NOT OK Count :", 3) +
+      cellXml("F11", `COUNTIF(C16:C${lastDataRow},"NOT OK")`, 6, true) +
+    `</row>`);
+
+    rowsXml.push(`<row r="12" ht="30" customHeight="1">` +
+      cellXml("A12", "REMARKS :", 3) +
+      cellXml("B12", state.remarks || "", 4) +
+      cellXml("C12", "", 4) + cellXml("D12", "", 4) + cellXml("E12", "", 4) + cellXml("F12", "", 4) +
+    `</row>`);
+    merges.push("B12:F12");
+
+    rowsXml.push(`<row r="14" ht="18" customHeight="1">${cellXml("A14","SCANNED CARTON LOG",8)}${cellXml("B14","",8)}${cellXml("C14","",8)}${cellXml("D14","",8)}${cellXml("E14","",8)}${cellXml("F14","",8)}</row>`);
+    rowsXml.push(`<row r="15" ht="22" customHeight="1">` +
+      cellXml("A15", "#", 2) +
+      cellXml("B15", "CARTON NO.", 2) +
+      cellXml("C15", "OK / NOT OK", 2) +
+      cellXml("D15", "REMARKS", 2) +
+      cellXml("E15", "RAW SCAN DATA", 2) +
+      cellXml("F15", "TIMESTAMP", 2) +
+    `</row>`);
+
+    if (state.cartons.length === 0) {
+      rowsXml.push(`<row r="16" ht="19" customHeight="1">` +
+        cellXml("A16", 1, 7) + cellXml("B16", "", 4) + cellXml("C16", "", 7) +
+        cellXml("D16", "", 4) + cellXml("E16", "", 4) + cellXml("F16", "", 4) +
+      `</row>`);
+    } else {
+      state.cartons.forEach((c, idx) => {
+        const r = 16 + idx;
+        const stStyle = c.status === "OK" ? 5 : 6;
+        rowsXml.push(`<row r="${r}" ht="20" customHeight="1">` +
+          cellXml(`A${r}`, idx + 1, 7) +
+          cellXml(`B${r}`, c.cartonNo, 7) +
+          cellXml(`C${r}`, c.status, stStyle) +
+          cellXml(`D${r}`, c.remark || "", 4) +
+          cellXml(`E${r}`, c.raw || "", 4) +
+          cellXml(`F${r}`, c.ts ? new Date(c.ts).toLocaleString() : "", 4) +
+        `</row>`);
+      });
     }
 
-    function clearSig(key) {
-      state.sigs[key] = '';
-      if (sigPads[key]) sigPads[key].resizeAndRestore();
+    const sigRow = lastDataRow + 3;
+    rowsXml.push(`<row r="${sigRow}" ht="20" customHeight="1">` +
+      cellXml(`A${sigRow}`, "SIGNATURE - FACTORY :", 3) +
+      cellXml(`B${sigRow}`, `${plantFull}${state.factoryRep ? " (" + state.factoryRep + ")" : ""}`, 4) +
+      cellXml(`C${sigRow}`, "", 4) +
+      cellXml(`D${sigRow}`, "AUDITOR :", 3) +
+      cellXml(`E${sigRow}`, state.auditor || "", 4) +
+      cellXml(`F${sigRow}`, "", 4) +
+    `</row>`);
+    merges.push(`B${sigRow}:C${sigRow}`, `E${sigRow}:F${sigRow}`);
+
+    const sheetXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <cols>
+    <col min="1" max="1" width="22" customWidth="1"/>
+    <col min="2" max="2" width="38" customWidth="1"/>
+    <col min="3" max="3" width="22" customWidth="1"/>
+    <col min="4" max="4" width="28" customWidth="1"/>
+    <col min="5" max="5" width="26" customWidth="1"/>
+    <col min="6" max="6" width="22" customWidth="1"/>
+  </cols>
+  <sheetData>${rowsXml.join("")}</sheetData>
+  <mergeCells count="${merges.length}">${merges.map(m => `<mergeCell ref="${m}"/>`).join("")}</mergeCells>
+</worksheet>`;
+
+    const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <fonts count="6">
+    <font><sz val="10"/><name val="Calibri"/></font>
+    <font><b/><sz val="14"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>
+    <font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>
+    <font><b/><sz val="10"/><color rgb="FF0F172A"/><name val="Calibri"/></font>
+    <font><b/><sz val="10"/><color rgb="FF166534"/><name val="Calibri"/></font>
+    <font><b/><sz val="10"/><color rgb="FF991B1B"/><name val="Calibri"/></font>
+  </fonts>
+  <fills count="7">
+    <fill><patternFill patternType="none"/></fill>
+    <fill><patternFill patternType="gray125"/></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FF0F172A"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FF334155"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFF1F5F9"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFDCFCE7"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFFEE2E2"/></patternFill></fill>
+  </fills>
+  <borders count="2">
+    <border><left/><right/><top/><bottom/><diagonal/></border>
+    <border>
+      <left style="thin"><color rgb="FF94A3B8"/></left>
+      <right style="thin"><color rgb="FF94A3B8"/></right>
+      <top style="thin"><color rgb="FF94A3B8"/></top>
+      <bottom style="thin"><color rgb="FF94A3B8"/></bottom>
+      <diagonal/>
+    </border>
+  </borders>
+  <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+  <cellXfs count="9">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+    <xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="2" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="3" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="4" fillId="5" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="5" fillId="6" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="3" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+  </cellXfs>
+</styleSheet>`;
+
+    const files = [
+      {
+        name: "[Content_Types].xml",
+        content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+</Types>`
+      },
+      {
+        name: "_rels/.rels",
+        content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`
+      },
+      {
+        name: "xl/workbook.xml",
+        content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets><sheet name="Carton Accuracy Report" sheetId="1" r:id="rId1"/></sheets>
+</workbook>`
+      },
+      {
+        name: "xl/_rels/workbook.xml.rels",
+        content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>`
+      },
+      { name: "xl/styles.xml", content: stylesXml },
+      { name: "xl/worksheets/sheet1.xml", content: sheetXml }
+    ];
+
+    const blob = buildZipBlob(files);
+    triggerDownload(blob, fileSlug() + ".xlsx");
+    toast("Excel (.xlsx) downloaded!");
+  }
+
+  /* ==================== EVENTS BINDING ==================== */
+  function bindField(id, key) {
+    $(id).addEventListener("input", () => {
+      state[key] = $(id).value;
       saveState();
-    }
+      renderAll();
+    });
+    $(id).addEventListener("change", () => {
+      state[key] = $(id).value;
+      saveState();
+      renderAll();
+    });
+  }
 
-    // Export CSV (Excel compatible UTF-8 BOM)
-    function csvCell(v) {
-      const s = String(v ?? '').replace(/"/g, '""');
-      return `"${s}"`;
-    }
-    function exportCSV() {
-      const aql = calcAQL10(state.fields.lotQty);
-      const override = parseInt(state.fields.sampleOverride, 10);
-      const targetSample = override > 0 ? override : aql.sample;
-      const lines = [
-        ['Tab', currentTab.toUpperCase()],
-        ['Date', state.fields.date],
-        ['Factory', state.fields.factory],
-        ['Inspector', state.fields.inspector],
-        ['Buyer', state.fields.buyer],
-        ['PO Number', state.fields.po],
-        ['Style', state.fields.style],
-        ['Total Cartons (Lot Qty)', state.fields.lotQty],
-        ['AQL 1.0 Code', aql.code],
-        ['Sample Qty', targetSample],
-        ['Ac / Re', `${aql.ac} / ${aql.re}`],
-        ['Decision', document.getElementById('decisionBadge').textContent],
-        ['Remarks', state.fields.remarks],
-        [],
-        ['#', 'Barcode / Carton No', 'Format', 'Time', 'Status', 'Defect / Remarks']
-      ];
-      state.scans.slice().reverse().forEach((s, i) => {
-        lines.push([i + 1, s.code, s.format, s.time, s.status, s.remark]);
+  function init() {
+    loadState();
+    syncFormInputsFromState();
+    renderDefectChips();
+    renderDrafts();
+    renderAll();
+    runDiagnostics();
+    setupSigPad("sigFactoryPad", "sigFactory");
+    setupSigPad("sigAuditorPad", "sigAuditor");
+
+    // Plant selector
+    $("plantSelect").addEventListener("change", () => {
+      state.plantSelect = $("plantSelect").value;
+      $("plantCustomWrap").classList.toggle("hidden", state.plantSelect !== "__CUSTOM__");
+      saveState();
+      renderAll();
+    });
+    bindField("plantCustom", "plantCustom");
+    bindField("inpDate", "date");
+    bindField("inpBrand", "brand");
+    bindField("inpStyle", "style");
+    bindField("inpPO", "po");
+    bindField("inpOrderQty", "orderQty");
+    bindField("inpShipQty", "shipQty");
+    bindField("inpShipDate", "shipDate");
+    bindField("inpTotalCartons", "totalCartons");
+    bindField("inpAuditor", "auditor");
+    bindField("inpFactoryRep", "factoryRep");
+    bindField("inpRemarks", "remarks");
+    bindField("inpSheetsUrl", "sheetsUrl");
+
+    $("modeS3").addEventListener("click", () => { state.samplingMode = "S3"; saveState(); renderAll(); });
+    $("modeLegacy").addEventListener("click", () => { state.samplingMode = "LEGACY"; saveState(); renderAll(); });
+
+    // Mute & Diagnostics
+    $("btnMute").addEventListener("click", () => { state.muted = !state.muted; saveState(); renderHeaderUI(); });
+    $("btnReDiag").addEventListener("click", () => { runDiagnostics(); toast("Diagnostics updated"); });
+
+    // Photo capture
+    $("nativeCamInput").addEventListener("change", e => { handlePhotoFile(e.target.files[0]); e.target.value = ""; });
+    $("galleryInput").addEventListener("change", e => { handlePhotoFile(e.target.files[0]); e.target.value = ""; });
+
+    // Live camera
+    $("btnStartCam").addEventListener("click", () => startCamera());
+    $("btnStopCam").addEventListener("click", () => stopCamera());
+    $("camSelect").addEventListener("change", e => startCamera(e.target.value));
+    $("guideWide").addEventListener("click", () => {
+      $("guideWide").classList.add("active"); $("guideQR").classList.remove("active");
+      $("scanGuide").className = "scan-guide wide";
+    });
+    $("guideQR").addEventListener("click", () => {
+      $("guideQR").classList.add("active"); $("guideWide").classList.remove("active");
+      $("scanGuide").className = "scan-guide qr";
+    });
+    $("btnTorch").addEventListener("click", async () => {
+      const t = activeStream?.getVideoTracks()[0];
+      if (!t) return;
+      torchOn = !torchOn;
+      try {
+        await t.applyConstraints({ advanced: [{ torch: torchOn }] });
+        $("btnTorch").textContent = "Flash: " + (torchOn ? "ON" : "OFF");
+      } catch (e) { toast("Torch not supported"); }
+    });
+    $("zoomRange").addEventListener("input", async e => {
+      const t = activeStream?.getVideoTracks()[0];
+      if (!t) return;
+      try { await t.applyConstraints({ advanced: [{ zoom: Number(e.target.value) }] }); } catch (err) {}
+    });
+
+    // Manual / Bluetooth scanner
+    $("btnManualAdd").addEventListener("click", () => {
+      const v = $("manualInput").value.trim();
+      if (!v) { toast("Enter a carton barcode/number"); return; }
+      onCodeDetected(v, "Manual / Scanner");
+    });
+    $("manualInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        const v = $("manualInput").value.trim();
+        if (v) onCodeDetected(v, "Scanner Input");
+      }
+    });
+    $("btnSimulate").addEventListener("click", () => {
+      const next = state.cartons.length + 1;
+      const sample = JSON.stringify({
+        carton: "CTN-" + String(next).padStart(3, "0"),
+        style: state.style || "MW0MW31802",
+        po: state.po || "4500987654"
       });
-      const csv = '\uFEFF' + lines.map(row => row.map(csvCell).join(',')).join('\r\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      downloadBlob(blob, `${currentTab}-${state.fields.po || 'report'}-${state.fields.date || 'today'}.csv`);
-      showToast('CSV exported for Excel');
-    }
+      onCodeDetected(sample, "Simulated QR");
+    });
 
-    function exportJSON() {
-      const payload = {
-        exportedAt: new Date().toISOString(),
-        tab: currentTab,
-        data: state
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      downloadBlob(blob, `${currentTab}-backup-${state.fields.date || 'today'}.json`);
-      showToast('JSON backup saved');
-    }
+    // Defect chips & evaluation buttons
+    $("defectChips").addEventListener("click", e => {
+      const btn = e.target.closest("[data-def]");
+      if (!btn) return;
+      const d = btn.getAttribute("data-def");
+      if (selectedDefects.has(d)) selectedDefects.delete(d); else selectedDefects.add(d);
+      renderDefectChips();
+    });
+    $("btnMarkOK").addEventListener("click", () => saveEvaluation("OK"));
+    $("btnMarkFail").addEventListener("click", () => saveEvaluation("NOT OK"));
+    $("btnCancelEval").addEventListener("click", closeEval);
 
-    function importJSON(file) {
-      if (!file) return;
+    // Carton list edit/delete/clear
+    $("cartonList").addEventListener("click", e => {
+      const eb = e.target.closest("[data-edit]");
+      const db = e.target.closest("[data-del]");
+      if (eb) {
+        const c = state.cartons.find(x => x.id === eb.getAttribute("data-edit"));
+        if (!c) return;
+        editingId = c.id;
+        selectedDefects.clear();
+        $("evalCartonNo").value = c.cartonNo;
+        $("evalRaw").value = c.raw || c.cartonNo;
+        $("evalRemark").value = c.remark || "";
+        renderDefectChips();
+        $("dupWarn").classList.add("hidden");
+        $("evalCard").classList.add("active");
+        $("evalBody").classList.remove("hidden");
+        $("btnCancelEval").classList.remove("hidden");
+        $("evalTitle").textContent = "Editing Carton: " + c.cartonNo;
+        $("evalCard").scrollIntoView({ behavior: "smooth", block: "center" });
+      } else if (db) {
+        const id = db.getAttribute("data-del");
+        if (confirm("Delete this carton entry?")) {
+          state.cartons = state.cartons.filter(x => x.id !== id);
+          saveState();
+          renderAll();
+          toast("Carton removed");
+        }
+      }
+    });
+    $("btnClearCartons").addEventListener("click", () => {
+      if (!state.cartons.length) return;
+      if (confirm("Clear ALL scanned cartons?")) {
+        state.cartons = [];
+        saveState();
+        renderAll();
+        toast("All cartons cleared");
+      }
+    });
+
+    // Drafts & JSON
+    $("btnSaveDraft").addEventListener("click", () => {
+      const defName = `${getPlantCode()} | PO:${state.po || "-"} | ${state.date || todayISO()}`;
+      const label = prompt("Enter draft name:", defName);
+      if (!label) return;
+      const drafts = getDrafts();
+      drafts.unshift({ label, savedAt: new Date().toLocaleString(), data: JSON.parse(JSON.stringify(state)) });
+      saveDrafts(drafts.slice(0, 20));
+      renderDrafts();
+      toast("Draft saved!");
+    });
+    $("draftList").addEventListener("click", e => {
+      const lb = e.target.closest("[data-dload]");
+      const db = e.target.closest("[data-ddel]");
+      const drafts = getDrafts();
+      if (lb) {
+        const d = drafts[Number(lb.getAttribute("data-dload"))];
+        if (!d) return;
+        state = Object.assign(defaultState(), d.data);
+        syncFormInputsFromState();
+        restoreSigPad("sigFactoryPad", "sigFactory");
+        restoreSigPad("sigAuditorPad", "sigAuditor");
+        saveState();
+        renderAll();
+        toast("Loaded: " + d.label);
+      } else if (db) {
+        drafts.splice(Number(db.getAttribute("data-ddel")), 1);
+        saveDrafts(drafts);
+        renderDrafts();
+      }
+    });
+    $("btnNewReport").addEventListener("click", () => {
+      if (!confirm("Start a new inspection? (Plant, Auditor & Google Sheets URL will be kept.)")) return;
+      const keepPlant = state.plantSelect, keepCustom = state.plantCustom, keepAud = state.auditor, keepUrl = state.sheetsUrl, keepMute = state.muted;
+      state = defaultState();
+      state.plantSelect = keepPlant; state.plantCustom = keepCustom; state.auditor = keepAud; state.sheetsUrl = keepUrl; state.muted = keepMute;
+      syncFormInputsFromState();
+      clearSig("sigFactoryPad", "sigFactory");
+      clearSig("sigAuditorPad", "sigAuditor");
+      closeEval();
+      saveState();
+      renderAll();
+      toast("New inspection ready");
+    });
+    $("btnExportJson").addEventListener("click", () => {
+      triggerDownload(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }), fileSlug() + ".json");
+      toast("JSON backup downloaded");
+    });
+    $("inpImportJson").addEventListener("change", e => {
+      const f = e.target.files[0];
+      if (!f) return;
       const reader = new FileReader();
       reader.onload = () => {
         try {
           const parsed = JSON.parse(reader.result);
-          const incoming = parsed.data || parsed;
-          if (!incoming.fields || !Array.isArray(incoming.scans)) throw new Error('Invalid format');
-          state = { ...emptyState(), ...incoming };
+          state = Object.assign(defaultState(), parsed);
+          syncFormInputsFromState();
+          restoreSigPad("sigFactoryPad", "sigFactory");
+          restoreSigPad("sigAuditorPad", "sigAuditor");
           saveState();
           renderAll();
-          showToast('Backup restored into ' + currentTab);
-        } catch (e) {
-          showToast('Invalid JSON backup file');
-        }
+          toast("Backup restored!");
+        } catch (err) { toast("Invalid JSON file"); }
       };
-      reader.readAsText(file);
-      document.getElementById('importJsonInput').value = '';
-    }
+      reader.readAsText(f);
+      e.target.value = "";
+    });
 
-    function downloadBlob(blob, filename) {
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }
+    // Signatures
+    $("btnClearSigFactory").addEventListener("click", () => clearSig("sigFactoryPad", "sigFactory"));
+    $("btnClearSigAuditor").addEventListener("click", () => clearSig("sigAuditorPad", "sigAuditor"));
 
-    async function syncToSheets() {
-      const url = document.getElementById('gasUrl').value.trim();
-      if (!url) { showToast('Enter your Google Apps Script /exec URL first'); return; }
-      const aql = calcAQL10(state.fields.lotQty);
+    // Auto summarize defects
+    $("btnAutoSummary").addEventListener("click", () => {
+      const fails = state.cartons.filter(c => c.status === "NOT OK");
+      const { sp, okCount, failCount, status } = computeResult();
+      let txt = `Inspection Result: ${status} (${state.cartons.length}/${sp.sampleSize || 0} pulled, OK: ${okCount}, NOT OK: ${failCount}).`;
+      if (fails.length > 0) {
+        txt += " Defects found: " + fails.map(f => `${f.cartonNo}${f.remark ? " (" + f.remark + ")" : ""}`).join("; ") + ".";
+      } else if (state.cartons.length > 0) {
+        txt += " All inspected cartons matched accurately with no defects.";
+      }
+      state.remarks = txt;
+      $("inpRemarks").value = txt;
+      saveState();
+      renderReport();
+      toast("Remarks summarized!");
+    });
+
+    // Exports
+    $("btnPrint").addEventListener("click", () => { stopCamera(true); window.print(); });
+    $("btnPrintBottom").addEventListener("click", () => { stopCamera(true); window.print(); });
+    $("btnExportXlsx").addEventListener("click", exportXLSX);
+    $("btnExportXlsxBottom").addEventListener("click", exportXLSX);
+    $("btnExportCsv").addEventListener("click", exportCSV);
+    $("btnExportCsvBottom").addEventListener("click", exportCSV);
+
+    // Google Sheets Sync
+    $("btnCopyGas").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText($("gasSnippet").textContent);
+        toast("Apps Script copied!");
+      } catch (e) { toast("Select & copy script manually"); }
+    });
+    $("btnSyncSheets").addEventListener("click", async () => {
+      const url = (state.sheetsUrl || "").trim();
+      if (!url) { toast("Enter your Apps Script Web App URL first"); return; }
+      const { sp, okCount, failCount, status } = computeResult();
       const payload = {
-        tab: currentTab,
-        fields: state.fields,
-        aql,
-        decision: document.getElementById('decisionBadge').textContent,
-        scans: state.scans,
-        photoCount: state.photos.length,
-        sentAt: new Date().toISOString()
+        plant: getPlantFull(),
+        date: state.date,
+        brand: state.brand,
+        style: state.style,
+        po: state.po,
+        orderQty: state.orderQty,
+        shipQty: state.shipQty,
+        totalCartons: state.totalCartons,
+        sampleSize: sp.sampleSize,
+        okCount, failCount, result: status,
+        auditor: state.auditor,
+        factoryRep: state.factoryRep,
+        remarks: state.remarks,
+        cartons: state.cartons
       };
+      $("syncStatus").textContent = "Sending to Google Sheets...";
       try {
         await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(payload)
         });
-        showToast('Sent to Google Sheets');
-      } catch (e) {
-        showToast('Sync failed — check Apps Script URL & access');
-      }
-    }
-
-    function resetCurrentTab() {
-      if (!confirm(`Clear all data in "${currentTab.toUpperCase()}" tab? Export backup first if needed.`)) return;
-      state = emptyState();
-      saveState();
-      renderAll();
-      showToast('Tab reset');
-    }
-
-    function renderAll() {
-      renderFields();
-      renderScans();
-      renderPhotos();
-      if (sigPads.inspector) sigPads.inspector.resizeAndRestore();
-      if (sigPads.factory) sigPads.factory.resizeAndRestore();
-    }
-
-    // Lifecycle & Service Worker
-    window.addEventListener('DOMContentLoaded', () => {
-      document.getElementById('gasUrl').value = localStorage.getItem('car_gas_url_v1') || '';
-      setupSigPad('inspector', 'sigInspector');
-      setupSigPad('factory', 'sigFactory');
-      loadTab('carton');
-      if ('serviceWorker' in navigator && location.protocol === 'https:') {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        $("syncStatus").textContent = "Sent! Check your Google Sheet to confirm the new row.";
+        toast("Report sent to Sheets!");
+      } catch (err) {
+        $("syncStatus").textContent = "Sync failed: " + (err.message || err);
+        toast("Sync failed");
       }
     });
-    window.addEventListener('resize', () => {
-      if (sigPads.inspector) sigPads.inspector.resizeAndRestore();
-      if (sigPads.factory) sigPads.factory.resizeAndRestore();
-    });
-    window.addEventListener('beforeunload', () => stopScanner());
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden && isScanning) stopScanner();
-    });
-  </script>
+
+    // Active jump pill tracking on scroll
+    const secs = [
+      { id: "sec-header", nav: "nav-header" },
+      { id: "sec-scan", nav: "nav-scan" },
+      { id: "sec-report", nav: "nav-report" }
+    ];
+    window.addEventListener("scroll", () => {
+      const y = window.scrollY + 140;
+      let cur = secs[0].nav;
+      for (const s of secs) {
+        const el = $(s.id);
+        if (el && el.offsetTop <= y) cur = s.nav;
+      }
+      secs.forEach(s => $(s.nav).classList.toggle("active", s.nav === cur));
+    }, { passive: true });
+
+    // Clean camera shutdown on leave
+    document.addEventListener("visibilitychange", () => { if (document.hidden) stopCamera(true); });
+    window.addEventListener("beforeunload", () => stopCamera(true));
+  }
+
+  init();
+})();
+</script>
+<script>
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("./sw.js").catch(function () {});
+  });
+}
+</script>
 </body>
 </html>

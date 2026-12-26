@@ -1,4 +1,4 @@
-const CACHE_NAME = 'carton-audit-v1';
+const CACHE_NAME = 'pvh-carton-audit-v1';
 const STATIC_ASSETS = [
   './',
   './index.html',
