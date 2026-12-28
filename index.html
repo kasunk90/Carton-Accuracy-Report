@@ -1230,6 +1230,7 @@ details.box summary {
   let torchOn = false;
   let lastScanText = "";
   let lastScanTime = 0;
+  let scanPaused = false;
   let audioCtx = null;
 
   /* ==================== DOM HELPERS ==================== */
@@ -1784,6 +1785,7 @@ details.box summary {
     }
 
     activeStream = stream;
+    scanPaused = false;
     const video = $("videoEl");
     video.srcObject = stream;
     video.classList.remove("hidden");
@@ -1828,14 +1830,15 @@ details.box summary {
     }
 
     msg.textContent = barcodeDetector
-      ? "Live camera active (Native BarcodeDetector — QR & 1D barcodes ready)."
-      : "Live camera active (Offline JS 1D decoder — align Code128 / Code39 / EAN-13 / ITF-14 horizontally).";
+      ? "Live camera active (guide box only — align barcode/QR inside the green frame)."
+      : "Live camera active (Offline JS 1D guide box — align barcode horizontally inside the green frame).";
 
     startScanLoop();
   }
 
   function stopCamera(silent) {
     if (scanLoopTimer) { clearInterval(scanLoopTimer); scanLoopTimer = null; }
+    scanPaused = false;
     if (activeStream) {
       activeStream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} });
       activeStream = null;
@@ -1854,31 +1857,69 @@ details.box summary {
   function startScanLoop() {
     if (scanLoopTimer) clearInterval(scanLoopTimer);
     let busy = false;
+    const twoDFormats = new Set(["qr_code", "data_matrix", "pdf417", "aztec"]);
     scanLoopTimer = setInterval(async () => {
-      if (busy || !activeStream) return;
+      if (busy || !activeStream || scanPaused) return;
       const video = $("videoEl");
-      if (!video || video.readyState < 2 || !video.videoWidth) return;
+      if (!video || video.readyState < 2 || !video.videoWidth || !video.videoHeight) return;
       busy = true;
       try {
+        // Crop to the green guide box (accounts for object-fit: cover + quiet zone padding)
+        const vRect = video.getBoundingClientRect();
+        const gRect = $("scanGuide").getBoundingClientRect();
+        const isWideMode = $("guideWide").classList.contains("active");
+        const sw = video.videoWidth;
+        const sh = video.videoHeight;
+        let sx = 0, sy = 0, cropW = sw, cropH = sh;
+
+        if (vRect.width > 0 && vRect.height > 0 && gRect.width > 0 && gRect.height > 0) {
+          const coverScale = Math.max(vRect.width / sw, vRect.height / sh);
+          const visX = (sw - vRect.width / coverScale) / 2;
+          const visY = (sh - vRect.height / coverScale) / 2;
+          const gx = gRect.left - vRect.left;
+          const gy = gRect.top - vRect.top;
+          const padX = gRect.width * (isWideMode ? 0.08 : 0.06);
+          const padY = gRect.height * (isWideMode ? 0.10 : 0.06);
+          const rx = Math.max(0, gx - padX);
+          const ry = Math.max(0, gy - padY);
+          const rw = Math.min(vRect.width - rx, gRect.width + padX * 2);
+          const rh = Math.min(vRect.height - ry, gRect.height + padY * 2);
+          sx = Math.max(0, Math.floor(visX + rx / coverScale));
+          sy = Math.max(0, Math.floor(visY + ry / coverScale));
+          cropW = Math.min(sw - sx, Math.max(40, Math.floor(rw / coverScale)));
+          cropH = Math.min(sh - sy, Math.max(20, Math.floor(rh / coverScale)));
+        }
+
+        const wc = $("workCanvas");
+        const scale = Math.min(1, 960 / cropW);
+        wc.width = Math.max(40, Math.floor(cropW * scale));
+        wc.height = Math.max(20, Math.floor(cropH * scale));
+        const ctx = wc.getContext("2d", { willReadFrequently: true });
+        ctx.drawImage(video, sx, sy, cropW, cropH, 0, 0, wc.width, wc.height);
+
         let code = null;
         if (barcodeDetector) {
-          const hits = await barcodeDetector.detect(video);
-          if (hits && hits.length > 0 && hits[0].rawValue) code = hits[0].rawValue;
+          const hits = await barcodeDetector.detect(wc);
+          if (hits && hits.length > 0) {
+            const filtered = hits.filter(h => {
+              if (!h.rawValue) return false;
+              const fmt = String(h.format || "").toLowerCase();
+              if (!fmt) return true;
+              return isWideMode ? !twoDFormats.has(fmt) : twoDFormats.has(fmt);
+            });
+            if (filtered.length > 0) code = filtered[0].rawValue;
+          }
         }
-        if (!code) {
-          const wc = $("workCanvas");
-          const scale = Math.min(1, 960 / video.videoWidth);
-          wc.width = Math.floor(video.videoWidth * scale);
-          wc.height = Math.floor(video.videoHeight * scale);
-          const ctx = wc.getContext("2d", { willReadFrequently: true });
-          ctx.drawImage(video, 0, 0, wc.width, wc.height);
-          code = decode1DFromCanvas(wc, [0.5, 0.42, 0.58, 0.35, 0.65]);
+        if (!code && isWideMode) {
+          code = decode1DFromCanvas(wc, [0.5, 0.38, 0.62, 0.28, 0.72]);
         }
         if (code) {
           const now = Date.now();
-          if (code !== lastScanText || now - lastScanTime > 2200) {
+          if (code !== lastScanText || now - lastScanTime > 2500) {
             lastScanText = code;
             lastScanTime = now;
+            scanPaused = true;
+            $("liveCamMsg").textContent = "Paused — mark OK / NOT OK (or Cancel) to scan next carton.";
             const fl = $("scanFlash");
             fl.classList.add("show");
             setTimeout(() => fl.classList.remove("show"), 260);
@@ -2005,6 +2046,10 @@ details.box summary {
       beep(true);
     }
 
+    if (activeStream) {
+      scanPaused = true;
+      $("liveCamMsg").textContent = "Paused — mark OK / NOT OK (or Cancel) to scan next carton.";
+    }
     $("evalCard").classList.add("active");
     $("evalBody").classList.remove("hidden");
     $("btnCancelEval").classList.remove("hidden");
@@ -2058,6 +2103,13 @@ details.box summary {
     $("dupWarn").classList.add("hidden");
     $("evalTitle").textContent = "Ready — Scan or enter a carton to inspect";
     $("manualInput").value = "";
+    scanPaused = false;
+    lastScanTime = Date.now();
+    if (activeStream) {
+      $("liveCamMsg").textContent = barcodeDetector
+        ? "Live camera active (guide box only — ready for next carton)."
+        : "Live camera active (Offline JS 1D guide box — ready for next carton).";
+    }
   }
 
   /* ==================== DIGITAL SIGNATURE PADS ==================== */
@@ -2481,13 +2533,16 @@ details.box summary {
     });
   }
   function xEsc(s) {
-    return String(s == null ? "" : s).replace(/[&<>"']/g, m => (
-      {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"}[m]
-    ));
+    return String(s == null ? "" : s)
+      .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, "")
+      .replace(/[&<>"']/g, m => (
+        {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"}[m]
+      ));
   }
   function cellXml(ref, val, styleIdx, isFormula) {
     const s = styleIdx != null ? ` s="${styleIdx}"` : "";
     if (isFormula) return `<c r="${ref}"${s}><f>${xEsc(val)}</f></c>`;
+    if (val === "" || val === null || val === undefined) return `<c r="${ref}"${s}/>`;
     if (typeof val === "number" && isFinite(val)) return `<c r="${ref}"${s}><v>${val}</v></c>`;
     return `<c r="${ref}"${s} t="inlineStr"><is><t xml:space="preserve">${xEsc(val)}</t></is></c>`;
   }
@@ -2558,7 +2613,7 @@ details.box summary {
 
     if (state.cartons.length === 0) {
       rowsXml.push(`<row r="16" ht="19" customHeight="1">` +
-        cellXml("A16", 1, 7) + cellXml("B16", "", 4) + cellXml("C16", "", 7) +
+        cellXml("A16", "", 7) + cellXml("B16", "", 4) + cellXml("C16", "", 7) +
         cellXml("D16", "", 4) + cellXml("E16", "", 4) + cellXml("F16", "", 4) +
       `</row>`);
     } else {
@@ -2668,6 +2723,7 @@ details.box summary {
         content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
   <sheets><sheet name="Carton Accuracy Report" sheetId="1" r:id="rId1"/></sheets>
+  <calcPr fullCalcOnLoad="1"/>
 </workbook>`
       },
       {
@@ -2821,6 +2877,10 @@ details.box summary {
         $("dupWarn").classList.add("hidden");
         $("evalCard").classList.add("active");
         $("evalBody").classList.remove("hidden");
+        if (activeStream) {
+          scanPaused = true;
+          $("liveCamMsg").textContent = "Paused — mark OK / NOT OK (or Cancel) to scan next carton.";
+        }
         $("btnCancelEval").classList.remove("hidden");
         $("evalTitle").textContent = "Editing Carton: " + c.cartonNo;
         $("evalCard").scrollIntoView({ behavior: "smooth", block: "center" });
